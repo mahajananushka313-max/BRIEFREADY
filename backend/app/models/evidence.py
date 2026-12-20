@@ -1,0 +1,31 @@
+from uuid import uuid4
+
+from sqlalchemy import CheckConstraint, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+
+
+class Evidence(Base):
+    __tablename__ = "evidence"
+    __table_args__ = (
+        CheckConstraint("start_offset >= 0 AND end_offset > start_offset", name="ck_evidence_valid_offsets"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    project_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    requirement_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("requirements.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_document_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("source_documents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    excerpt: Mapped[str] = mapped_column(Text, nullable=False)
+    start_offset: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_offset: Mapped[int] = mapped_column(Integer, nullable=False)
+    relevance_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    requirement = relationship("Requirement", back_populates="evidence_items")
+    source_document = relationship("SourceDocument", back_populates="evidence_items")

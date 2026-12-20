@@ -1,0 +1,33 @@
+from pathlib import Path
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    APP_NAME: str = "BriefReady API"
+    APP_ENV: str = "development"
+    DEBUG: bool = True
+    DEMO_MODE: bool = True
+
+    HOST: str = "0.0.0.0"
+    PORT: int = 8000
+    CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+    DATABASE_URL: str = "sqlite:///./briefready.db"
+    SECRET_KEY: str = "change-me-in-production"
+    ADMIN_TOKEN: str = ""
+    ADMIN_EMAIL: str = ""
+    ADMIN_PASSWORD: str = ""
+    TRUST_PROXY_HEADERS: bool = False
+
+    # Secure file upload settings
+    UPLOAD_DIR: Path = Path("./storage/uploads")
+    MAX_UPLOAD_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
+    ALLOWED_UPLOAD_EXTENSIONS: list[str] = [".txt", ".md", ".csv", ".json", ".pdf", ".docx"]
+
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+
+settings = Settings()

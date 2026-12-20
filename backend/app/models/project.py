@@ -1,0 +1,44 @@
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from sqlalchemy import DateTime, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Project(Base):
+    __tablename__ = "projects"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    client_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(String(50), nullable=False, default="draft", index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    source_documents = relationship(
+        "SourceDocument", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    analysis_runs = relationship(
+        "AnalysisRun", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    requirements = relationship(
+        "Requirement", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    clarifications = relationship(
+        "Clarification", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    deliverables = relationship(
+        "Deliverable", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    briefs = relationship(
+        "Brief", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
