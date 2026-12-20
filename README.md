@@ -37,3 +37,15 @@ uvicorn app.main:app --reload
 - [Database Schema](docs/DATABASE_SCHEMA.md)
 - [API Documentation](docs/API_DOCUMENTATION.md)
 - [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md)
+
+## Free-Tier Deployment & Database Backups
+
+- **Database**: Configured for **Neon Free PostgreSQL** via `DATABASE_URL` (`postgresql+psycopg://...` with `pool_pre_ping=True` and `pool_recycle=300` for scale-to-zero).
+- **Backup / Export**:
+  ```bash
+  pg_dump "$DATABASE_URL" --no-owner --no-acl -f briefready_backup.sql
+  ```
+- **Free-Tier Limitations**:
+  - Render Free Web Services spin down after inactivity (cold-start delay on first request).
+  - Uploaded files are processed in temporary storage; `extracted_text` is persisted in PostgreSQL, while original binary files on disk are ephemeral across redeploys.
+  - Rate limiting is in-memory per process (suitable for a single free-tier instance).
