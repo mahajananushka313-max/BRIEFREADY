@@ -109,7 +109,7 @@ def run_gemini_extraction(
     )
     prompt = build_extraction_prompt(combined)
     gemini = client or GeminiClient()
-    raw_json = gemini.generate_json(prompt)
+    raw_json = gemini.generate_json(prompt, response_schema=AIExtractionOutput)
     try:
         return AIExtractionOutput.model_validate(raw_json)
     except ValidationError as exc:

@@ -73,8 +73,15 @@ def needs_rehash(stored_hash: str) -> bool:
     return _ph.check_needs_rehash(stored_hash)
 
 
-def create_access_token(user_id: str, role: str, ttl_seconds: int = 86400) -> str:
-    payload = {"sub": user_id, "role": role, "exp": int(time.time()) + ttl_seconds}
+def create_access_token(
+    user_id: str, role: str, token_version: int = 0, ttl_seconds: int = 86400
+) -> str:
+    payload = {
+        "sub": user_id,
+        "role": role,
+        "tv": token_version,
+        "exp": int(time.time()) + ttl_seconds,
+    }
     raw = base64.urlsafe_b64encode(json.dumps(payload).encode("utf-8")).decode("utf-8")
     sig = hmac.new(settings.SECRET_KEY.encode("utf-8"), raw.encode("utf-8"), hashlib.sha256).hexdigest()
     return f"{raw}.{sig}"
@@ -113,10 +120,10 @@ def get_current_user(
     token = authorization.removeprefix("Bearer ").strip()
     payload = decode_access_token(token)
     user = db.query(User).filter(User.id == payload.get("sub")).first()
-    if not user:
+    if not user or payload.get("tv", 0) != user.token_version:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found.",
+            detail="Session expired or invalidated.",
         )
     return user
 

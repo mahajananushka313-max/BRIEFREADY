@@ -30,38 +30,56 @@ def client():
         yield c
 
 
-def test_demo_mode_without_api_key(client: TestClient):
-    project_id = client.post("/api/v1/projects", json={"name": "Demo Project"}).json()["id"]
+@pytest.fixture
+def auth_headers(client: TestClient):
+    res = client.post(
+        "/api/v1/auth/register",
+        json={"email": "stage3@example.com", "password": "Password123!"},
+    )
+    return {"Authorization": f"Bearer {res.json()['access_token']}"}
+
+
+def test_demo_mode_without_api_key(client: TestClient, auth_headers):
+    project_id = client.post(
+        "/api/v1/projects", json={"name": "Demo Project"}, headers=auth_headers
+    ).json()["id"]
     client.post(
         f"/api/v1/documents/project/{project_id}/text",
         json={
             "filename": "brief.txt",
             "extracted_text": "The platform must support role-based access control. Budget is $50k.",
         },
+        headers=auth_headers,
     )
 
-    res = client.post("/api/v1/analysis/run", json={"project_id": project_id, "mode": "demo"})
+    res = client.post(
+        "/api/v1/analysis/run", json={"project_id": project_id, "mode": "demo"}, headers=auth_headers
+    )
     assert res.status_code == 201
     data = res.json()
     assert data["mode"] == "demo"
     assert data["status"] == "completed"
     assert data["version"] == 1
 
-    reqs = client.get(f"/api/v1/requirements/project/{project_id}").json()
+    reqs = client.get(f"/api/v1/requirements/project/{project_id}", headers=auth_headers).json()
     assert len(reqs) == 3
     assert any(r["is_information_gap"] is True and r["status"] == "missing" for r in reqs)
     confirmed = [r for r in reqs if r["status"] == "confirmed"]
     assert len(confirmed) == 1
 
-    ev = client.get(f"/api/v1/evidence/requirement/{confirmed[0]['id']}").json()
+    ev = client.get(
+        f"/api/v1/evidence/requirement/{confirmed[0]['id']}", headers=auth_headers
+    ).json()
     assert len(ev) == 1
     assert ev[0]["excerpt"] == "The platform must support role-based access control"
     assert ev[0]["start_offset"] == 0
 
 
-def test_missing_source_documents_rejected(client: TestClient):
-    project_id = client.post("/api/v1/projects", json={"name": "Empty Project"}).json()["id"]
-    res = client.post("/api/v1/analysis/run", json={"project_id": project_id})
+def test_missing_source_documents_rejected(client: TestClient, auth_headers):
+    project_id = client.post(
+        "/api/v1/projects", json={"name": "Empty Project"}, headers=auth_headers
+    ).json()["id"]
+    res = client.post("/api/v1/analysis/run", json={"project_id": project_id}, headers=auth_headers)
     assert res.status_code == 422
 
 
@@ -116,18 +134,21 @@ def test_clarification_deduplication():
     assert "Why needed: Not specified" in deduped[0].question
 
 
-def test_gemini_configuration_and_mocked_pipeline(monkeypatch, client: TestClient):
+def test_gemini_configuration_and_mocked_pipeline(monkeypatch, client: TestClient, auth_headers):
     monkeypatch.setattr(settings, "DEMO_MODE", False)
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-fake-key")
     assert is_demo_mode() is False
 
-    project_id = client.post("/api/v1/projects", json={"name": "Gemini Project"}).json()["id"]
+    project_id = client.post(
+        "/api/v1/projects", json={"name": "Gemini Project"}, headers=auth_headers
+    ).json()["id"]
     client.post(
         f"/api/v1/documents/project/{project_id}/text",
         json={
             "filename": "notes.txt",
             "extracted_text": "Must launch by Q3. Must launch by Q2.",
         },
+        headers=auth_headers,
     )
 
     mock_client = MagicMock(spec=GeminiClient)
@@ -183,9 +204,54 @@ def test_gemini_configuration_and_mocked_pipeline(monkeypatch, client: TestClien
     finally:
         db.close()
 
-    runs = client.get(f"/api/v1/analysis/project/{project_id}/runs").json()
+    runs = client.get(
+        f"/api/v1/analysis/project/{project_id}/runs", headers=auth_headers
+    ).json()
     assert len(runs) == 2
     assert runs[0]["version"] == 2
     assert runs[0]["status"] == "failed"
     assert runs[1]["version"] == 1
     assert runs[1]["status"] == "completed"
+
+
+def test_gemini_client_strips_fences_and_retries_once():
+    mock_sdk = MagicMock()
+    bad_resp = MagicMock(text="{invalid_json: true,}")
+    good_resp = MagicMock(
+        text='```json\n{"requirements": [{"title": "Quote \\"SSO\\" & \'Auth\'\\nLine2"}], "clarifications": [], "deliverables": []}\n```'
+    )
+    mock_sdk.models.generate_content.side_effect = [bad_resp, good_resp]
+
+    client = GeminiClient(api_key="test-key", model="gemini-3.5-flash-lite")
+    client._client = mock_sdk
+    result = client.generate_json("Extract requirements")
+    assert result["requirements"][0]["title"] == 'Quote "SSO" & \'Auth\'\nLine2'
+    assert mock_sdk.models.generate_content.call_count == 2
+
+
+def test_gemini_503_retry_and_fallback(monkeypatch):
+    monkeypatch.setattr("app.ai.gemini_client.time.sleep", lambda _s: None)
+    mock_sdk = MagicMock()
+
+    class Transient503(Exception):
+        code = 503
+
+    good_resp = MagicMock(text='{"requirements": [], "clarifications": [], "deliverables": []}')
+    # 4 failures on primary (initial + 3 retries), then success on fallback
+    mock_sdk.models.generate_content.side_effect = [
+        Transient503("503 UNAVAILABLE"),
+        Transient503("503 UNAVAILABLE"),
+        Transient503("503 UNAVAILABLE"),
+        Transient503("503 UNAVAILABLE"),
+        good_resp,
+    ]
+
+    client = GeminiClient(
+        api_key="test-key",
+        model="gemini-3.5-flash-lite",
+        fallback_model="gemini-2.5-flash",
+    )
+    client._client = mock_sdk
+    res = client.generate_json("Extract")
+    assert res == {"requirements": [], "clarifications": [], "deliverables": []}
+    assert mock_sdk.models.generate_content.call_count == 5

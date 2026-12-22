@@ -1,10 +1,14 @@
-import { createContext, type ReactNode, useContext, useState } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { apiRequest, setAuthToken } from '../services/api';
 
 export interface AuthUser {
   id: string;
+  full_name: string;
   email: string;
   role: 'ADMIN' | 'USER';
+  avatar_url?: string | null;
+  email_verified?: boolean;
+  created_at?: string;
 }
 
 interface AuthResponse {
@@ -15,43 +19,117 @@ interface AuthResponse {
 
 interface AuthContextValue {
   user: AuthUser | null;
-  login: (email: string, password: string) => Promise<AuthUser>;
-  register: (email: string, password: string) => Promise<AuthUser>;
-  logout: () => void;
+  loading: boolean;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<AuthUser>;
+  register: (
+    fullName: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+    termsAccepted: boolean
+  ) => Promise<AuthUser>;
+  googleLogin: (idToken: string) => Promise<AuthUser>;
+  logout: () => Promise<void>;
+  updateUser: (user: AuthUser) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const TOKEN_KEY = 'briefready_token';
+
+function getStoredToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  async function login(email: string, password: string) {
+  useEffect(() => {
+    const token = getStoredToken();
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    setAuthToken(token);
+    apiRequest<AuthUser>('/auth/me')
+      .then(setUser)
+      .catch(() => {
+        setAuthToken(null);
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  function persistToken(token: string, rememberMe: boolean) {
+    setAuthToken(token);
+    if (rememberMe) {
+      localStorage.setItem(TOKEN_KEY, token);
+      sessionStorage.removeItem(TOKEN_KEY);
+    } else {
+      sessionStorage.setItem(TOKEN_KEY, token);
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  }
+
+  async function login(email: string, password: string, rememberMe = false) {
     const res = await apiRequest<AuthResponse>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, remember_me: rememberMe }),
     });
-    setAuthToken(res.access_token);
+    persistToken(res.access_token, rememberMe);
     setUser(res.user);
     return res.user;
   }
 
-  async function register(email: string, password: string) {
+  async function register(
+    fullName: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+    termsAccepted: boolean
+  ) {
     const res = await apiRequest<AuthResponse>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({
+        full_name: fullName,
+        email,
+        password,
+        confirm_password: confirmPassword,
+        terms_accepted: termsAccepted,
+      }),
     });
-    setAuthToken(res.access_token);
+    persistToken(res.access_token, false);
     setUser(res.user);
     return res.user;
   }
 
-  function logout() {
+  async function googleLogin(idToken: string) {
+    const res = await apiRequest<AuthResponse>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ id_token: idToken }),
+    });
+    persistToken(res.access_token, true);
+    setUser(res.user);
+    return res.user;
+  }
+
+  async function logout() {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST' });
+    } catch {
+      // ignore network errors on logout
+    }
     setAuthToken(null);
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, googleLogin, logout, updateUser: setUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

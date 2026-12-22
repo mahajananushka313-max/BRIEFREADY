@@ -114,11 +114,19 @@ def test_connection_test_and_password_change_rate_limits(client: TestClient):
 
 
 def test_normal_analysis_requests_unaffected(client: TestClient):
-    proj_id = client.post("/api/v1/projects", json={"name": "RL Project"}).json()["id"]
+    headers = _login_admin(client)
+    proj_id = client.post(
+        "/api/v1/projects", json={"name": "RL Project"}, headers=headers
+    ).json()["id"]
     client.post(
         f"/api/v1/documents/project/{proj_id}/text",
         json={"filename": "notes.txt", "extracted_text": "Need a mobile-friendly store."},
+        headers=headers,
     )
     for _ in range(6):
-        res = client.post("/api/v1/analysis/run", json={"project_id": proj_id, "mode": "demo"})
+        res = client.post(
+            "/api/v1/analysis/run",
+            json={"project_id": proj_id, "mode": "demo"},
+            headers=headers,
+        )
         assert res.status_code == 201

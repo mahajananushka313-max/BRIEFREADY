@@ -55,8 +55,9 @@ def test_database_tables_created():
 def test_sqlite_foreign_keys_enforced():
     db = SessionLocal()
     try:
-        fk_status = db.execute(text("PRAGMA foreign_keys")).scalar()
-        assert fk_status == 1
+        if engine.dialect.name == "sqlite":
+            fk_status = db.execute(text("PRAGMA foreign_keys")).scalar()
+            assert fk_status == 1
 
         bad_doc = SourceDocument(
             project_id="non-existent-project-id",

@@ -4,7 +4,7 @@ import time
 from fastapi import Depends, HTTPException, Request, status
 
 from app.core.config import settings
-from app.core.security import require_admin_user
+from app.core.security import get_current_user, require_admin_user
 from app.models.user import User
 
 
@@ -60,5 +60,5 @@ def rate_limit_connection_test(current_admin: User = Depends(require_admin_user)
     rate_limiter.check(f"test_conn:{current_admin.id}", limit=5, window_seconds=15 * 60)
 
 
-def rate_limit_password_change(current_admin: User = Depends(require_admin_user)) -> None:
-    rate_limiter.check(f"change_pw:{current_admin.id}", limit=5, window_seconds=60 * 60)
+def rate_limit_password_change(current_user: User = Depends(get_current_user)) -> None:
+    rate_limiter.check(f"change_pw:{current_user.id}", limit=5, window_seconds=60 * 60)

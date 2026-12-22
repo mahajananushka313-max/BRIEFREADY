@@ -65,10 +65,13 @@ def test_rbac_settings_and_analysis(client: TestClient):
     assert "gemini_api_key" not in get_res.json()
 
     # 5. Regular user can run AI analysis (Demo Mode)
-    proj_id = client.post("/api/v1/projects", json={"name": "User Project"}).json()["id"]
+    proj_id = client.post(
+        "/api/v1/projects", json={"name": "User Project"}, headers=user_headers
+    ).json()["id"]
     client.post(
         f"/api/v1/documents/project/{proj_id}/text",
         json={"filename": "notes.txt", "extracted_text": "Need a responsive website."},
+        headers=user_headers,
     )
     run_res = client.post(
         "/api/v1/analysis/run",

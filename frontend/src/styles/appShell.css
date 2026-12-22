@@ -1,0 +1,21 @@
+/* Scoped design tokens for authenticated BriefReady workspace */
+.app-shell {
+  --app-bg: #0d0e12;
+  --app-surface: #13151c;
+  --app-card: #191b24;
+  --app-elevated: #20222d;
+  --app-accent: #8b5cf6;
+  --app-accent-soft: #a78bfa;
+  --app-border: rgba(255, 255, 255, 0.09);
+
+  background-color: var(--app-bg);
+  color: #f4f1fa;
+  font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell .font-display {
+  font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}

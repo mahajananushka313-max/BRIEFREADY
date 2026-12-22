@@ -142,6 +142,12 @@ export function ProjectDetails() {
         </button>
       </div>
 
+      {running && (
+        <div className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-xs text-violet-200">
+          AI services are temporarily busy. We&apos;re retrying your request. Please wait.
+        </div>
+      )}
+
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

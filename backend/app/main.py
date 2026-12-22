@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -47,7 +48,13 @@ async def validation_exception_handler(_request: Request, exc: RequestValidation
 
 
 @app.exception_handler(SQLAlchemyError)
-async def sqlalchemy_exception_handler(_request: Request, _exc: SQLAlchemyError):
+async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
+    logging.getLogger(__name__).exception(
+        "Database operation failed on %s %s: %s",
+        request.method,
+        request.url.path,
+        type(exc).__name__,
+    )
     return JSONResponse(
         status_code=500,
         content={"detail": "Database operation failed."},

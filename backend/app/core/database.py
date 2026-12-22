@@ -41,6 +41,35 @@ def set_sqlite_pragma(dbapi_connection, _connection_record):
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+from app.core.db_safety import install_drop_all_guard  # noqa: E402
+
+install_drop_all_guard(Base.metadata)
+
+
+def _apply_safe_migrations() -> None:
+    """Add new columns to existing tables without deleting user data."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    with engine.begin() as conn:
+        if "users" in inspector.get_table_names():
+            cols = {c["name"] for c in inspector.get_columns("users")}
+            if "full_name" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN full_name VARCHAR(255) DEFAULT '' NOT NULL"))
+            if "avatar_url" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500)"))
+            if "email_verified" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN email_verified BOOLEAN DEFAULT FALSE NOT NULL"))
+            if "google_sub" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN google_sub VARCHAR(255)"))
+            if "token_version" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN token_version INTEGER DEFAULT 0 NOT NULL"))
+
+        if "projects" in inspector.get_table_names():
+            pcols = {c["name"] for c in inspector.get_columns("projects")}
+            if "user_id" not in pcols:
+                conn.execute(text("ALTER TABLE projects ADD COLUMN user_id VARCHAR(36)"))
+
 
 def init_db() -> None:
     """Create all database tables if they do not exist and seed initial admin if configured."""
@@ -49,6 +78,7 @@ def init_db() -> None:
     from app.models.user import User
 
     Base.metadata.create_all(bind=engine)
+    _apply_safe_migrations()
 
     admin_email = (settings.ADMIN_EMAIL or "").strip().lower()
     admin_pw = (settings.ADMIN_PASSWORD or "").strip()
@@ -69,9 +99,12 @@ def init_db() -> None:
 
 
 def get_db() -> Generator[Session, None, None]:
-    """Yield a database session and ensure it is closed after use."""
+    """Yield a database session, rolling back on error and closing after use."""
     db = SessionLocal()
     try:
         yield db
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()

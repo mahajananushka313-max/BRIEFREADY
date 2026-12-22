@@ -50,6 +50,7 @@ export async function apiUpload<T>(endpoint: string, file: File): Promise<T> {
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: 'POST',
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
     body: formData,
   });
 
