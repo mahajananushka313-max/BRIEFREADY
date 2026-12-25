@@ -34,6 +34,12 @@ export async function apiRequest<T>(
   });
 
   if (!response.ok) {
+    if (response.status === 401 && authToken) {
+      authToken = null;
+      localStorage.removeItem('briefready_token');
+      sessionStorage.removeItem('briefready_token');
+      window.dispatchEvent(new Event('briefready:unauthorized'));
+    }
     throw new Error(await parseError(response));
   }
 
@@ -55,6 +61,12 @@ export async function apiUpload<T>(endpoint: string, file: File): Promise<T> {
   });
 
   if (!response.ok) {
+    if (response.status === 401 && authToken) {
+      authToken = null;
+      localStorage.removeItem('briefready_token');
+      sessionStorage.removeItem('briefready_token');
+      window.dispatchEvent(new Event('briefready:unauthorized'));
+    }
     throw new Error(await parseError(response));
   }
 
