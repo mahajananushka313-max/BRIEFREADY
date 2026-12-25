@@ -1,3 +1,6 @@
+from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -28,3 +31,14 @@ class EvidenceRead(BaseModel):
     start_offset: int
     end_offset: int
     relevance_score: float | None
+    verification_status: str = "unverified"
+    location_label: str | None = None
+    verified_at: datetime | None = None
+
+
+class EvidenceVerifyRequest(BaseModel):
+    verification_status: Literal["verified", "unverified", "unsupported", "needs_review"]
+    excerpt: str | None = None
+    start_offset: int | None = Field(default=None, ge=0)
+    end_offset: int | None = Field(default=None, gt=0)
+    location_label: str | None = Field(default=None, max_length=255)

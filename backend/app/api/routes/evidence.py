@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.user import User
-from app.schemas.evidence import EvidenceCreate, EvidenceRead
-from app.services import document_service, project_service, requirement_service
+from app.schemas.evidence import EvidenceCreate, EvidenceRead, EvidenceVerifyRequest
+from app.services import document_service, evidence_service, project_service, requirement_service
 
 router = APIRouter()
 
@@ -51,3 +51,25 @@ def get_evidence(
     ev = requirement_service.get_evidence(db, evidence_id)
     project_service.get_project(db, ev.project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
     return ev
+
+
+@router.post("/verify/{project_id}", response_model=list[EvidenceRead])
+def verify_project_evidence(
+    project_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    project_service.get_project(db, project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
+    return evidence_service.verify_project_evidence(db, project_id)
+
+
+@router.patch("/{evidence_id}/verify", response_model=EvidenceRead)
+def update_evidence_verification(
+    evidence_id: str,
+    payload: EvidenceVerifyRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ev = requirement_service.get_evidence(db, evidence_id)
+    project_service.get_project(db, ev.project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
+    return evidence_service.update_evidence_verification(db, evidence_id, payload)

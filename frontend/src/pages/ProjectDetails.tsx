@@ -8,6 +8,8 @@ import { ErrorBanner } from '../components/common/ErrorBanner';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { useToast } from '../components/common/Toast';
 import { ProjectTabs } from '../components/layout/ProjectTabs';
+import { LifecycleIntelligencePanel } from '../components/workspace/LifecycleIntelligencePanel';
+import { Round3IntelligencePanel } from '../components/workspace/Round3IntelligencePanel';
 import { analysisService } from '../services/analysisService';
 import { projectService } from '../services/projectService';
 import { documentService } from '../services/workspaceService';
@@ -250,6 +252,10 @@ export function ProjectDetails() {
           )}
         </div>
       </div>
+
+      <Round3IntelligencePanel projectId={projectId} />
+
+      <LifecycleIntelligencePanel projectId={projectId} />
 
       <ConfirmDialog
         open={Boolean(deleteDocTarget)}

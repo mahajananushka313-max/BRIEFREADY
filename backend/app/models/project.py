@@ -46,3 +46,21 @@ class Project(Base):
     briefs = relationship(
         "Brief", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
     )
+    client_share_sessions = relationship(
+        "ClientShareSession", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    approval_records = relationship(
+        "ApprovalRecord", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    scope_issues = relationship(
+        "ScopeIssue", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    scope_changes = relationship(
+        "ScopeChange", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    acceptance_criteria = relationship(
+        "AcceptanceCriterion", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )
+    activity_events = relationship(
+        "ProjectActivityEvent", back_populates="project", cascade="all, delete-orphan", passive_deletes=True
+    )

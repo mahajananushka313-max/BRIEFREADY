@@ -70,6 +70,17 @@ def _apply_safe_migrations() -> None:
             if "user_id" not in pcols:
                 conn.execute(text("ALTER TABLE projects ADD COLUMN user_id VARCHAR(36)"))
 
+        if "evidence" in inspector.get_table_names():
+            ecols = {c["name"] for c in inspector.get_columns("evidence")}
+            if "verification_status" not in ecols:
+                conn.execute(
+                    text("ALTER TABLE evidence ADD COLUMN verification_status VARCHAR(50) DEFAULT 'unverified' NOT NULL")
+                )
+            if "location_label" not in ecols:
+                conn.execute(text("ALTER TABLE evidence ADD COLUMN location_label VARCHAR(255)"))
+            if "verified_at" not in ecols:
+                conn.execute(text("ALTER TABLE evidence ADD COLUMN verified_at TIMESTAMP WITH TIME ZONE"))
+
 
 def init_db() -> None:
     """Create all database tables if they do not exist and seed initial admin if configured."""

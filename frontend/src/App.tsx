@@ -6,6 +6,7 @@ import { AppLayout } from './layouts/AppLayout';
 import { Analysis } from './pages/Analysis';
 import { BriefEditor } from './pages/BriefEditor';
 import { BriefLibrary } from './pages/BriefLibrary';
+import { ClientPortal } from './pages/ClientPortal';
 import { Dashboard } from './pages/Dashboard';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { GlobalClarifications } from './pages/GlobalClarifications';
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/client/:token" element={<ClientPortal />} />
             <Route path="/dashboard" element={<AppShell><Dashboard /></AppShell>} />
             <Route path="/projects" element={<AppShell><Projects /></AppShell>} />
             <Route path="/projects/new" element={<AppShell><NewProject /></AppShell>} />
