@@ -70,17 +70,17 @@ export function Profile() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-100">Profile</h1>
-        <p className="mt-1 text-xs text-slate-400">Manage your personal account and security.</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[#FFF0F4]">Profile</h1>
+        <p className="mt-1 text-xs text-[#E0C9D2]">Manage your personal account and security.</p>
       </div>
 
-      <div className="flex items-center gap-4 rounded-xl border border-slate-800/80 bg-[#14171d] p-5">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-300">
+      <div className="flex items-center gap-4 rounded-xl border border-[#4B3041]/80 bg-[#291923] p-5">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#382131] border border-[#E85D87]/30 text-[#FF7FA8]">
           <UserIcon className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-sm font-semibold text-slate-100">{user.full_name || user.email}</p>
-          <p className="text-xs text-slate-400">
+          <p className="text-sm font-semibold text-[#FFF0F4]">{user.full_name || user.email}</p>
+          <p className="text-xs text-[#E0C9D2]">
             {user.email} • Role: {user.role}
           </p>
         </div>
@@ -88,11 +88,11 @@ export function Profile() {
 
       <form
         onSubmit={handleProfileSave}
-        className="space-y-4 rounded-xl border border-slate-800/80 bg-[#14171d] p-5"
+        className="space-y-4 rounded-xl border border-[#4B3041]/80 bg-[#291923] p-5"
       >
-        <h2 className="font-display text-sm font-semibold text-slate-100">Edit Profile</h2>
+        <h2 className="font-display text-sm font-semibold text-[#FFF0F4]">Edit Profile</h2>
         <div>
-          <label htmlFor="profile-name" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="profile-name" className="block text-xs font-medium text-[#E0C9D2]">
             Full Name
           </label>
           <input
@@ -100,13 +100,13 @@ export function Profile() {
             type="text"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-2 text-xs text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+          className="rounded-lg bg-[#E85D87] px-4 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#FF7FA8] disabled:opacity-50"
         >
           Save Profile
         </button>
@@ -114,11 +114,11 @@ export function Profile() {
 
       <form
         onSubmit={handlePasswordChange}
-        className="space-y-4 rounded-xl border border-slate-800/80 bg-[#14171d] p-5"
+        className="space-y-4 rounded-xl border border-[#4B3041]/80 bg-[#291923] p-5"
       >
         <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-violet-300" />
-          <h2 className="font-display text-sm font-semibold text-slate-100">Change Password</h2>
+          <KeyRound className="h-4 w-4 text-[#FF7FA8]" />
+          <h2 className="font-display text-sm font-semibold text-[#FFF0F4]">Change Password</h2>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input
@@ -127,7 +127,7 @@ export function Profile() {
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Current password"
-            className="rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-2 text-xs text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
           />
           <input
             type="password"
@@ -136,24 +136,24 @@ export function Profile() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="New password (min 8 chars)"
-            className="rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-2 text-xs text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg border border-slate-700 bg-[#0f1115] px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          className="rounded-lg border border-[#4B3041] bg-[#170F15] px-4 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#20131D]"
         >
           Update Password
         </button>
       </form>
 
-      <div className="rounded-xl border border-rose-500/20 bg-[#14171d] p-5 flex items-center justify-between">
+      <div className="rounded-xl border border-rose-500/20 bg-[#291923] p-5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Shield className="h-4 w-4 text-rose-400" />
           <div>
-            <p className="text-xs font-semibold text-slate-100">Delete Account</p>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs font-semibold text-[#FFF0F4]">Delete Account</p>
+            <p className="text-[11px] text-[#E0C9D2]">
               Permanently remove your account and all owned projects.
             </p>
           </div>

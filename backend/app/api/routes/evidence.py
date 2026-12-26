@@ -73,3 +73,13 @@ def update_evidence_verification(
     ev = requirement_service.get_evidence(db, evidence_id)
     project_service.get_project(db, ev.project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
     return evidence_service.update_evidence_verification(db, evidence_id, payload)
+
+
+@router.get("/project/{project_id}/overview")
+def get_project_evidence_overview(
+    project_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    project_service.get_project(db, project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
+    return evidence_service.get_project_evidence_overview(db, project_id)

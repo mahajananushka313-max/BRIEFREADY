@@ -37,8 +37,8 @@ export function BriefLibrary() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold text-slate-100">Brief Library</h1>
-        <p className="text-xs text-slate-400">All generated and finalized project briefs.</p>
+        <h1 className="text-xl font-semibold text-[#FFF0F4]">Brief Library</h1>
+        <p className="text-xs text-[#E0C9D2]">All generated and finalized project briefs.</p>
       </div>
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
@@ -57,12 +57,12 @@ export function BriefLibrary() {
             <Link
               key={b.id}
               to={`/projects/${b.project_id}/brief`}
-              className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4 hover:border-violet-500/40 transition-colors"
+              className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4 hover:border-[#E85D87]/35 transition-colors"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-100">{b.title}</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <h3 className="text-sm font-semibold text-[#FFF0F4]">{b.title}</h3>
+                  <p className="text-xs text-[#E0C9D2] mt-0.5">
                     {b.projectName} • v{b.version}
                   </p>
                 </div>

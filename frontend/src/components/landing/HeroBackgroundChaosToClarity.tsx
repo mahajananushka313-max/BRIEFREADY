@@ -126,8 +126,8 @@ export function HeroBackgroundChaosToClarity() {
             : el.kind === 'status-amber'
               ? 'border-[#E7BD77]/25 bg-[#1B1813]/80 text-[#E7BD77]'
               : el.kind === 'tag'
-                ? 'border-[#A78BFA]/25 bg-[#181622]/80 text-[#A78BFA]'
-                : 'border-white/[0.08] bg-[#191B24]/75 text-[#F4F1FA]/85';
+                ? 'border-[#E85D87]/25 bg-[#181622]/80 text-[#E85D87]'
+                : 'border-[#4B3041] bg-[#291923]/75 text-[#FFF0F4]/85';
 
         return (
           <div
@@ -143,8 +143,8 @@ export function HeroBackgroundChaosToClarity() {
               !organised && !prefersReducedMotion ? 'animate-float-slow' : ''
             }`}
           >
-            {el.kind === 'icon-cal' && <Calendar className="h-3 w-3 text-[#A78BFA]" />}
-            {el.kind === 'icon-doc' && <FileText className="h-3 w-3 text-[#A78BFA]" />}
+            {el.kind === 'icon-cal' && <Calendar className="h-3 w-3 text-[#E85D87]" />}
+            {el.kind === 'icon-doc' && <FileText className="h-3 w-3 text-[#E85D87]" />}
             {el.kind === 'status-green' && <CheckSquare className="h-3 w-3" />}
             {el.kind === 'status-amber' && <HelpCircle className="h-3 w-3" />}
             <span className={el.kind === 'note' ? 'font-display' : 'font-landing-body'}>

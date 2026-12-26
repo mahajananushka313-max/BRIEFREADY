@@ -19,7 +19,7 @@ export function ProjectTabs({ projectId, activeSection }: ProjectTabsProps) {
   ];
 
   return (
-    <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-800/80 pb-2">
+    <div className="flex items-center gap-1 overflow-x-auto border-b border-[#4B3041]/80 pb-2">
       {tabs.map((tab) => {
         const isCurrent = activeSection ? activeSection === tab.key : false;
         return (
@@ -29,8 +29,8 @@ export function ProjectTabs({ projectId, activeSection }: ProjectTabsProps) {
             className={({ isActive }) =>
               `shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 isCurrent || (!activeSection && isActive)
-                  ? 'bg-violet-500/15 text-violet-200 border border-violet-500/30'
-                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                  ? 'bg-[#382131] text-[#FF7FA8] border border-[#E85D87]/30'
+                  : 'text-[#E0C9D2] hover:bg-[#20131D]/50 hover:text-[#FFF0F4]'
               }`
             }
           >

@@ -7,14 +7,23 @@ from app.api.routes import (
     chat,
     clarifications,
     client_portal,
+    collaboration,
     deliverables,
+    directory,
+    discovery,
     documents,
     evidence,
+    health,
     lifecycle,
+    meetings,
+    negotiator,
+    notifications,
     projects,
     requirements,
+    risks,
     scope,
     settings,
+    traceability,
 )
 
 api_router = APIRouter()
@@ -31,4 +40,13 @@ api_router.include_router(chat.router, prefix="/chat", tags=["chat"])
 api_router.include_router(client_portal.router, prefix="/client-portal", tags=["client-portal"])
 api_router.include_router(scope.router, prefix="/scope", tags=["scope"])
 api_router.include_router(lifecycle.router, prefix="/lifecycle", tags=["lifecycle"])
+api_router.include_router(health.router, prefix="/health", tags=["health"])
+api_router.include_router(traceability.router, prefix="/traceability", tags=["traceability"])
+api_router.include_router(risks.router, prefix="/risks", tags=["risks"])
+api_router.include_router(negotiator.router, prefix="/negotiator", tags=["negotiator"])
+api_router.include_router(meetings.router, prefix="/meetings", tags=["meetings"])
+api_router.include_router(notifications.router, prefix="/notifications", tags=["notifications"])
 api_router.include_router(settings.router, prefix="/settings", tags=["settings"])
+api_router.include_router(collaboration.router, tags=["collaboration"])
+api_router.include_router(discovery.router, tags=["discovery"])
+api_router.include_router(directory.router, tags=["directory"])

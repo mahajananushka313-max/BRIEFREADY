@@ -1,25 +1,94 @@
-import { FileText, Play, Sparkles, Trash2, Upload } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  Command,
+  FileText,
+  Menu,
+  Play,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorBanner } from '../components/common/ErrorBanner';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { useToast } from '../components/common/Toast';
-import { ProjectTabs } from '../components/layout/ProjectTabs';
+import { ClientProjectWorkspace } from '../components/workspace/ClientProjectWorkspace';
 import { LifecycleIntelligencePanel } from '../components/workspace/LifecycleIntelligencePanel';
+import { MeetingImportPanel } from '../components/workspace/MeetingImportPanel';
+import {
+  ProjectCommandPalette,
+  type CommandItem,
+} from '../components/workspace/ProjectCommandPalette';
+import { ProjectHealthCard } from '../components/workspace/ProjectHealthCard';
+import {
+  ProjectWorkspaceSidebar,
+  type WorkspaceSectionId,
+} from '../components/workspace/ProjectWorkspaceSidebar';
+import { RiskIntelligencePanel } from '../components/workspace/RiskIntelligencePanel';
 import { Round3IntelligencePanel } from '../components/workspace/Round3IntelligencePanel';
+import { ScopeNegotiatorPanel } from '../components/workspace/ScopeNegotiatorPanel';
+import { TraceabilityPanel } from '../components/workspace/TraceabilityPanel';
 import { analysisService } from '../services/analysisService';
+import {
+  collaborationService,
+  type CollaboratorInvitation,
+} from '../services/collaborationService';
+import { useAuth } from '../context/AuthContext';
 import { projectService } from '../services/projectService';
 import { documentService } from '../services/workspaceService';
 import type { AnalysisRun, Project, SourceDocument } from '../types';
 
+const SECTION_META: Record<
+  WorkspaceSectionId,
+  { title: string; description: string }
+> = {
+  overview: {
+    title: 'Project Overview & Source Documents',
+    description:
+      'Manage uploaded client documents, paste raw notes, and review AI analysis runs.',
+  },
+  intelligence: {
+    title: 'ReadyCheck, EvidenceTrace & Client Approval',
+    description:
+      'Review readiness scores, ScopeGuard findings, evidence verification, and client portal sharing.',
+  },
+  traceability: {
+    title: 'Requirement Traceability & Dependencies',
+    description:
+      'Explore requirement dependencies, coverage metrics, and deliverable traceability.',
+  },
+  risks: {
+    title: 'Project Risk Intelligence',
+    description:
+      'Inspect deterministic risk scores, severity breakdowns, and mitigation priorities.',
+  },
+  negotiator: {
+    title: 'AI Scope Negotiator',
+    description:
+      'Evaluate incoming client requests against the approved brief and manage change requests.',
+  },
+  meetings: {
+    title: 'Smart Meeting Import',
+    description:
+      'Import meeting transcripts or notes to extract requirements, decisions, and action items.',
+  },
+  lifecycle: {
+    title: 'Lifecycle, Version Comparison & PDF Export',
+    description:
+      'Track project activity, compare brief versions, and export client-ready PDFs.',
+  },
+};
+
 export function ProjectDetails() {
   const { projectId = '' } = useParams();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { showToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [project, setProject] = useState<Project | null>(null);
   const [documents, setDocuments] = useState<SourceDocument[]>([]);
   const [runs, setRuns] = useState<AnalysisRun[]>([]);
@@ -29,7 +98,12 @@ export function ProjectDetails() {
   const [error, setError] = useState<string | null>(null);
   const [deleteDocTarget, setDeleteDocTarget] = useState<SourceDocument | null>(null);
 
-  const activeSection = searchParams.get('tab') === 'documents' ? 'documents' : 'overview';
+  const [activeSection, setActiveSection] = useState<WorkspaceSectionId>('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [invitations, setInvitations] = useState<CollaboratorInvitation[]>([]);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviting, setInviting] = useState(false);
 
   async function loadWorkspace() {
     setLoading(true);
@@ -42,6 +116,10 @@ export function ProjectDetails() {
       setProject(proj);
       setDocuments(docs);
       setRuns(runList);
+      collaborationService
+        .listProjectInvitations(projectId)
+        .then(setInvitations)
+        .catch(() => setInvitations([]));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load project workspace.');
     } finally {
@@ -52,6 +130,17 @@ export function ProjectDetails() {
   useEffect(() => {
     if (projectId) loadWorkspace();
   }, [projectId]);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   async function handleFileUpload(file: File | null) {
     if (!file) return;
@@ -91,6 +180,32 @@ export function ProjectDetails() {
     }
   }
 
+  async function handleInviteCollaborator() {
+    const email = inviteEmail.trim();
+    if (!email || inviting) return;
+    setInviting(true);
+    try {
+      const inv = await collaborationService.invite(projectId, email);
+      setInvitations((prev) => [inv, ...prev]);
+      setInviteEmail('');
+      showToast('Invitation sent.', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to send invitation.', 'error');
+    } finally {
+      setInviting(false);
+    }
+  }
+
+  async function handleRevokeInvitation(invitationId: string) {
+    try {
+      const updated = await collaborationService.revoke(projectId, invitationId);
+      setInvitations((prev) => prev.map((i) => (i.id === invitationId ? updated : i)));
+      showToast('Invitation revoked.', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to revoke invitation.', 'error');
+    }
+  }
+
   async function handleRunAnalysis() {
     setRunning(true);
     setError(null);
@@ -106,156 +221,331 @@ export function ProjectDetails() {
     }
   }
 
-  if (loading) return <div className="text-sm text-slate-400">Loading workspace...</div>;
+  const commandItems: CommandItem[] = useMemo(
+    () => [
+      { id: 'sec-overview', label: 'Project Overview & Docs', group: 'Overview', onSelect: () => setActiveSection('overview') },
+      { id: 'sec-intel', label: 'ReadyCheck, EvidenceTrace & Approval', group: 'Intelligence', onSelect: () => setActiveSection('intelligence') },
+      { id: 'sec-trace', label: 'Traceability & Dependencies', group: 'Intelligence', onSelect: () => setActiveSection('traceability') },
+      { id: 'sec-risks', label: 'Risk Intelligence', group: 'Intelligence', onSelect: () => setActiveSection('risks') },
+      { id: 'sec-neg', label: 'AI Scope Negotiator', group: 'Intelligence', onSelect: () => setActiveSection('negotiator') },
+      { id: 'sec-meet', label: 'Smart Meeting Import', group: 'Intelligence', onSelect: () => setActiveSection('meetings') },
+      { id: 'sec-life', label: 'Lifecycle, Versions & PDF Export', group: 'Management', onSelect: () => setActiveSection('lifecycle') },
+      { id: 'act-req', label: 'Open Requirements', group: 'Planning', onSelect: () => navigate(`/requirements?projectId=${projectId}`) },
+      { id: 'act-deliv', label: 'Open Deliverables', group: 'Planning', onSelect: () => navigate(`/deliverables?projectId=${projectId}`) },
+      { id: 'act-brief', label: 'Open Brief Editor', group: 'Planning', onSelect: () => navigate(`/projects/${projectId}/brief`) },
+      { id: 'act-clar', label: 'Open Client Clarifications', group: 'Collaboration', onSelect: () => navigate(`/clarifications?projectId=${projectId}`) },
+      { id: 'act-upload', label: 'Upload Source Document', group: 'Quick Action', onSelect: () => fileInputRef.current?.click() },
+      { id: 'act-run', label: 'Run AI Analysis', group: 'Quick Action', onSelect: () => { if (!running && documents.length > 0) handleRunAnalysis(); } },
+    ],
+    [projectId, navigate, running, documents.length]
+  );
+
+  if (loading) return <div className="text-sm text-[#E0C9D2]">Loading workspace...</div>;
   if (!project) return <ErrorBanner message={error || 'Project not found.'} />;
 
-  return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <Breadcrumbs
-          items={[
-            { label: 'Projects', to: '/projects' },
-            { label: project.name },
-          ]}
-        />
-        <ProjectTabs projectId={projectId} activeSection={activeSection} />
-      </div>
+  const meta = SECTION_META[activeSection];
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-100">{project.name}</h1>
-            <StatusBadge status={project.status} />
-          </div>
-          <p className="mt-0.5 text-xs text-slate-400">
-            {project.client_name ? `Client: ${project.client_name}` : 'No client specified'}
-            {project.description ? ` — ${project.description}` : ''}
-          </p>
+  return (
+    <div className="space-y-5">
+      {/* Compact Project Header */}
+      <header className="rounded-2xl border border-[#4B3041] bg-[#291923] p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Breadcrumbs
+            items={[
+              { label: 'Projects', to: '/projects' },
+              { label: project.name },
+            ]}
+          />
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-[#4B3041] bg-[#382131] px-2.5 py-1.5 text-xs font-medium text-[#FFF0F4]"
+          >
+            <Menu className="h-3.5 w-3.5 text-[#FF7FA8]" />
+            Sections
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleRunAnalysis}
-          disabled={running || documents.length === 0}
-          className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-medium text-white hover:bg-violet-500 disabled:opacity-50"
-        >
-          <Play className="h-3.5 w-3.5" />
-          {running ? 'Analyzing...' : 'Run Analysis'}
-        </button>
-      </div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-xl font-bold text-[#FFF0F4] truncate">
+                {project.name}
+              </h1>
+              <StatusBadge status={project.status} />
+              {user?.account_role && (
+                <span className="rounded-md border border-[#FF7FA8]/35 bg-[#382131] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#FF7FA8]">
+                  {user.account_role} view
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-[#E0C9D2] truncate">
+              {project.client_name ? `Client: ${project.client_name}` : 'No client specified'}
+              {project.description ? ` — ${project.description}` : ''}
+            </p>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#4B3041] bg-[#20131D] px-3 py-2 text-xs font-medium text-[#E0C9D2] hover:bg-[#382131] hover:text-[#FFF0F4] transition"
+            >
+              <Command className="h-3.5 w-3.5 text-[#FF7FA8]" />
+              <span className="hidden sm:inline">Quick Jump</span>
+              <kbd className="rounded bg-[#382131] px-1.5 py-0.5 text-[10px] text-[#C4AAB7]">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#4B3041] bg-[#382131] px-3 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#45283A] transition"
+            >
+              <Upload className="h-3.5 w-3.5 text-[#FF7FA8]" />
+              Upload
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="hidden"
+              accept=".txt,.md,.csv,.json,.pdf,.docx"
+              onChange={(e) => handleFileUpload(e.target.files?.[0] || null)}
+            />
+
+            <button
+              type="button"
+              onClick={handleRunAnalysis}
+              disabled={running || documents.length === 0}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#E85D87] px-3.5 py-2 text-xs font-semibold text-[#20131D] hover:bg-[#FF7FA8] disabled:opacity-50 transition"
+            >
+              <Play className="h-3.5 w-3.5" />
+              {running ? 'Analyzing...' : 'Run Analysis'}
+            </button>
+          </div>
+        </div>
+      </header>
 
       {running && (
-        <div className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-xs text-violet-200">
-          AI services are temporarily busy. We&apos;re retrying your request. Please wait.
+        <div className="rounded-xl border border-[#E85D87]/35 bg-[#382131]/80 px-4 py-2.5 text-xs text-[#FF7FA8]">
+          Running AI analysis on your project documents. This may take a few moments...
         </div>
       )}
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-100">Source Documents</h2>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-[#14171d] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800">
-              <Upload className="h-3.5 w-3.5 text-violet-300" />
-              Upload File
-              <input
-                type="file"
-                className="hidden"
-                accept=".txt,.md,.csv,.json,.pdf,.docx"
-                onChange={(e) => handleFileUpload(e.target.files?.[0] || null)}
-              />
-            </label>
+      {/* Modular 2-Column Workspace */}
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <ProjectWorkspaceSidebar
+          projectId={projectId}
+          accountRole={user?.account_role}
+          activeSection={activeSection}
+          onSelectSection={setActiveSection}
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
+        />
+
+        <main className="flex-1 min-w-0 w-full space-y-5">
+          <div className="border-b border-[#4B3041] pb-3">
+            <h2 className="font-display text-lg font-semibold text-[#FFF0F4]">
+              {user?.account_role === 'client' && activeSection === 'overview'
+                ? 'Project Clarity & Overview'
+                : meta.title}
+            </h2>
+            <p className="text-xs text-[#E0C9D2] mt-0.5">
+              {user?.account_role === 'client' && activeSection === 'overview'
+                ? 'Track your project scope, readiness, reference documents, and freelancer collaboration.'
+                : meta.description}
+            </p>
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4 space-y-2.5">
-            <textarea
-              rows={3}
-              value={pastedText}
-              onChange={(e) => setPastedText(e.target.value)}
-              placeholder="Paste additional client notes or requirements..."
-              className="w-full rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-violet-500 focus:outline-none"
-            />
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleAddText}
-                disabled={!pastedText.trim()}
-                className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-40"
-              >
-                Add Text Source
-              </button>
-            </div>
-          </div>
+          {activeSection === 'overview' && (
+            <div className="space-y-6">
+              {user?.account_role === 'client' ? (
+                <ClientProjectWorkspace projectId={projectId} />
+              ) : (
+                <ProjectHealthCard projectId={projectId} />
+              )}
 
-          {documents.length === 0 ? (
-            <EmptyState
-              icon={<FileText className="h-5 w-5" />}
-              title="No source documents"
-              description="Upload a document or paste client notes above to enable requirement analysis."
-            />
-          ) : (
-            <div className="space-y-3">
-              {documents.map((doc) => (
-                <div key={doc.id} className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm font-medium text-slate-100">{doc.filename}</h3>
-                      <p className="text-xs text-slate-400">
-                        {(doc.file_size / 1024).toFixed(1)} KB • {doc.source_reference}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteDocTarget(doc)}
-                      aria-label={`Delete ${doc.filename}`}
-                      className="rounded p-1.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-300"
+              {/* Collaboration & Invitations */}
+              <div className="rounded-2xl border border-[#4B3041] bg-[#291923] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-[#FFF0F4]">
+                      Project Collaboration
+                    </h3>
+                    <p className="text-xs text-[#C4AAB7]">
+                      {user?.account_role === 'client'
+                        ? 'Invite a registered freelancer to collaborate on this project.'
+                        : 'Invite the registered client to review and confirm requirements.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder={
+                      user?.account_role === 'client'
+                        ? 'Freelancer email address...'
+                        : 'Client email address...'
+                    }
+                    className="flex-1 rounded-lg border border-[#4B3041] bg-[#24151F] px-3 py-2 text-xs text-[#FFF0F4] placeholder-[#AD91A0] focus:border-[#FF7FA8] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={!inviteEmail.trim() || inviting}
+                    onClick={handleInviteCollaborator}
+                    className="rounded-lg bg-[#E85D87] px-4 py-2 text-xs font-semibold text-[#20131D] hover:bg-[#FF7FA8] disabled:opacity-50 transition"
+                  >
+                    {inviting ? 'Inviting...' : 'Send Invite'}
+                  </button>
+                </div>
+                {invitations.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    {invitations.map((inv) => (
+                      <div
+                        key={inv.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-[#4B3041] bg-[#20131D] px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-medium text-[#FFF0F4]">
+                            {inv.freelancer_name || inv.role}
+                          </span>
+                          <span className="ml-2 text-[#C4AAB7] capitalize">({inv.status})</span>
+                        </div>
+                        {inv.status === 'pending' && (
+                          <button
+                            type="button"
+                            onClick={() => handleRevokeInvitation(inv.id)}
+                            className="text-[#FF7185] hover:underline shrink-0"
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <div className="xl:col-span-2 space-y-4">
+                  <div className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4 space-y-2.5">
+                    <label
+                      htmlFor="paste-notes"
+                      className="block text-xs font-medium text-[#FFF0F4]"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <p className="mt-2 line-clamp-3 text-xs text-slate-400 whitespace-pre-wrap">
-                    {doc.extracted_text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          <h2 className="text-sm font-semibold text-slate-100">Analysis History</h2>
-          {runs.length === 0 ? (
-            <EmptyState
-              icon={<Sparkles className="h-5 w-5" />}
-              title="No analysis runs yet"
-              description="Click Run Analysis once you have added at least one source document."
-            />
-          ) : (
-            <div className="space-y-2.5">
-              {runs.map((run) => (
-                <div
-                  key={run.id}
-                  className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-100">Run v{run.version}</span>
-                    <div className="flex items-center gap-1.5">
-                      <StatusBadge status={run.mode} />
-                      <StatusBadge status={run.status} />
+                      Paste Client Notes or Transcript
+                    </label>
+                    <textarea
+                      id="paste-notes"
+                      rows={3}
+                      value={pastedText}
+                      onChange={(e) => setPastedText(e.target.value)}
+                      placeholder="Paste client emails, meeting notes, or requirements..."
+                      className="w-full rounded-lg border border-[#4B3041] bg-[#24151F] px-3 py-2 text-xs text-[#FFF0F4] placeholder-[#AD91A0] focus:border-[#FF7FA8] focus:outline-none"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={handleAddText}
+                        disabled={!pastedText.trim()}
+                        className="rounded-lg bg-[#382131] px-3 py-1.5 text-xs font-medium text-[#FFF0F4] hover:bg-[#45283A] disabled:opacity-50"
+                      >
+                        Add Text Source
+                      </button>
                     </div>
                   </div>
-                  {run.error_message && <p className="text-xs text-rose-300">{run.error_message}</p>}
+
+                  {documents.length === 0 ? (
+                    <EmptyState
+                      icon={<FileText className="h-5 w-5" />}
+                      title="No source documents"
+                      description="Upload a requirements file or paste client notes to begin."
+                    />
+                  ) : (
+                    <div className="space-y-2.5">
+                      {documents.map((doc) => (
+                        <div
+                          key={doc.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[#4B3041]/80 bg-[#291923] px-4 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-[#FFF0F4]">
+                              {doc.filename}
+                            </p>
+                            <p className="text-xs text-[#C4AAB7]">
+                              Added {new Date(doc.created_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteDocTarget(doc)}
+                            aria-label={`Delete ${doc.filename}`}
+                            className="rounded-lg p-1.5 text-[#C4AAB7] hover:bg-[#382131] hover:text-[#FF7185]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              ))}
+
+                <div className="space-y-3">
+                  <h3 className="text-sm font-semibold text-[#FFF0F4]">Analysis Runs</h3>
+                  {runs.length === 0 ? (
+                    <EmptyState
+                      icon={<Sparkles className="h-5 w-5" />}
+                      title="No analysis runs yet"
+                      description="Click Run Analysis once you have added at least one source document."
+                    />
+                  ) : (
+                    <div className="space-y-2.5">
+                      {runs.map((run) => (
+                        <div
+                          key={run.id}
+                          className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium text-[#FFF0F4]">
+                              Run v{run.version}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <StatusBadge status={run.mode} />
+                              <StatusBadge status={run.status} />
+                            </div>
+                          </div>
+                          {run.error_message && (
+                            <p className="text-xs text-[#FF7185]">{run.error_message}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           )}
-        </div>
+
+          {activeSection === 'intelligence' && <Round3IntelligencePanel projectId={projectId} />}
+          {activeSection === 'traceability' && <TraceabilityPanel projectId={projectId} />}
+          {activeSection === 'risks' && <RiskIntelligencePanel projectId={projectId} />}
+          {activeSection === 'negotiator' && <ScopeNegotiatorPanel projectId={projectId} />}
+          {activeSection === 'meetings' && <MeetingImportPanel projectId={projectId} />}
+          {activeSection === 'lifecycle' && <LifecycleIntelligencePanel projectId={projectId} />}
+        </main>
       </div>
 
-      <Round3IntelligencePanel projectId={projectId} />
-
-      <LifecycleIntelligencePanel projectId={projectId} />
+      <ProjectCommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={commandItems}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteDocTarget)}

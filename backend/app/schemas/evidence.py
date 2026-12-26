@@ -34,6 +34,7 @@ class EvidenceRead(BaseModel):
     verification_status: str = "unverified"
     location_label: str | None = None
     verified_at: datetime | None = None
+    source_filename: str | None = None
 
 
 class EvidenceVerifyRequest(BaseModel):

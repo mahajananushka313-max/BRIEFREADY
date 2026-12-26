@@ -6,6 +6,9 @@ export interface AuthUser {
   full_name: string;
   email: string;
   role: 'ADMIN' | 'USER';
+  account_role?: 'client' | 'freelancer' | null;
+  onboarding_completed?: boolean;
+  profile_metadata?: Record<string, unknown> | null;
   avatar_url?: string | null;
   email_verified?: boolean;
   created_at?: string;
@@ -29,6 +32,8 @@ interface AuthContextValue {
     termsAccepted: boolean
   ) => Promise<AuthUser>;
   googleLogin: (idToken: string) => Promise<AuthUser>;
+  selectAccountRole: (accountRole: 'client' | 'freelancer') => Promise<AuthUser>;
+  completeOnboarding: (payload: Record<string, unknown>) => Promise<AuthUser>;
   logout: () => Promise<void>;
   updateUser: (user: AuthUser) => void;
 }
@@ -120,6 +125,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }
 
+  async function selectAccountRole(accountRole: 'client' | 'freelancer') {
+    const updated = await apiRequest<AuthUser>('/auth/select-role', {
+      method: 'POST',
+      body: JSON.stringify({ account_role: accountRole }),
+    });
+    setUser(updated);
+    return updated;
+  }
+
+  async function completeOnboarding(payload: Record<string, unknown>) {
+    const updated = await apiRequest<AuthUser>('/auth/complete-onboarding', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    setUser(updated);
+    return updated;
+  }
+
   async function logout() {
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
@@ -134,11 +157,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, googleLogin, logout, updateUser: setUser }}
+      value={{ user, loading, login, register, googleLogin, selectAccountRole, completeOnboarding, logout, updateUser: setUser }}
     >
       {children}
     </AuthContext.Provider>
   );
+}
+
+export function getHomeRouteForUser(user: AuthUser | null): string {
+  if (!user) return '/login';
+  if (!user.account_role) return '/onboarding/role';
+  if (!user.onboarding_completed) {
+    return user.account_role === 'client' ? '/client/onboarding' : '/freelancer/onboarding';
+  }
+  const pendingInvite =
+    typeof window !== 'undefined'
+      ? sessionStorage.getItem('briefready_pending_invite_token')
+      : null;
+  if (pendingInvite) {
+    return `/invitations/accept?token=${encodeURIComponent(pendingInvite)}`;
+  }
+  return user.account_role === 'client' ? '/client/dashboard' : '/dashboard';
 }
 
 export function useAuth() {

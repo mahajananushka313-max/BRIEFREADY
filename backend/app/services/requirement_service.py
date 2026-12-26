@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models.evidence import Evidence
 from app.models.requirement import Requirement
@@ -17,6 +17,23 @@ def list_project_requirements(
     query = db.query(Requirement).filter(Requirement.project_id == project_id)
     if analysis_run_id:
         query = query.filter(Requirement.analysis_run_id == analysis_run_id)
+    else:
+        from sqlalchemy import or_
+        from app.models.analysis_run import AnalysisRun
+
+        latest_run = (
+            db.query(AnalysisRun)
+            .filter(AnalysisRun.project_id == project_id, AnalysisRun.status == "completed")
+            .order_by(AnalysisRun.completed_at.desc(), AnalysisRun.created_at.desc())
+            .first()
+        )
+        if latest_run:
+            query = query.filter(
+                or_(
+                    Requirement.analysis_run_id == latest_run.id,
+                    Requirement.analysis_run_id.is_(None),
+                )
+            )
     return query.all()
 
 
@@ -94,12 +111,22 @@ def create_evidence(db: Session, payload: EvidenceCreate) -> Evidence:
 
 def list_evidence_for_requirement(db: Session, requirement_id: str) -> list[Evidence]:
     get_requirement(db, requirement_id)
-    return db.query(Evidence).filter(Evidence.requirement_id == requirement_id).all()
+    return (
+        db.query(Evidence)
+        .options(selectinload(Evidence.source_document))
+        .filter(Evidence.requirement_id == requirement_id)
+        .all()
+    )
 
 
 def list_evidence_for_document(db: Session, document_id: str) -> list[Evidence]:
     get_document(db, document_id)
-    return db.query(Evidence).filter(Evidence.source_document_id == document_id).all()
+    return (
+        db.query(Evidence)
+        .options(selectinload(Evidence.source_document))
+        .filter(Evidence.source_document_id == document_id)
+        .all()
+    )
 
 
 def get_evidence(db: Session, evidence_id: str) -> Evidence:

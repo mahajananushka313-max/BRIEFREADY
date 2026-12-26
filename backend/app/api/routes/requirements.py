@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_participant_role
 from app.models.user import User
 from app.schemas.requirement import RequirementCreate, RequirementRead, RequirementUpdate
 from app.services import project_service, requirement_service
@@ -51,6 +51,8 @@ def update_requirement(
 ):
     req = requirement_service.get_requirement(db, requirement_id)
     project_service.get_project(db, req.project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
+    if payload.status == "confirmed":
+        require_participant_role(current_user, ("client",))
     return requirement_service.update_requirement(db, requirement_id, payload)
 
 

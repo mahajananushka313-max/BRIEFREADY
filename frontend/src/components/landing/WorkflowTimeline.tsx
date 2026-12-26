@@ -25,14 +25,14 @@ export function WorkflowTimeline() {
     <section
       id="workflow"
       ref={sectionRef}
-      className="border-b border-white/[0.09] bg-[#13151C] py-16 sm:py-24"
+      className="border-b border-[#4B3041] bg-[#20131D] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8 space-y-10">
         <div className="max-w-2xl space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A78BFA]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E85D87]">
             Workflow
           </p>
-          <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#F4F1FA] sm:text-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#FFF0F4] sm:text-3xl">
             Five steps. One clear direction.
           </h2>
         </div>
@@ -44,13 +44,13 @@ export function WorkflowTimeline() {
               style={{ transitionDelay: `${idx * 90}ms` }}
               className={`rounded-xl border p-5 space-y-2 transition-all duration-500 ${
                 visible
-                  ? 'opacity-100 translate-y-0 border-white/[0.09] bg-[#191B24] hover:border-[#A78BFA]/40'
-                  : 'opacity-80 translate-y-2 border-white/[0.05] bg-[#191B24]'
+                  ? 'opacity-100 translate-y-0 border-[#4B3041] bg-[#291923] hover:border-[#E85D87]/40'
+                  : 'opacity-80 translate-y-2 border-white/[0.05] bg-[#291923]'
               }`}
             >
-              <span className="font-mono text-xs font-semibold text-[#A78BFA]">{step.num}</span>
-              <h3 className="text-xs font-semibold tracking-wider text-[#F4F1FA]">{step.title}</h3>
-              <p className="text-xs text-[#A4A2AF] leading-relaxed">{step.desc}</p>
+              <span className="font-mono text-xs font-semibold text-[#E85D87]">{step.num}</span>
+              <h3 className="text-xs font-semibold tracking-wider text-[#FFF0F4]">{step.title}</h3>
+              <p className="text-xs text-[#E0C9D2] leading-relaxed">{step.desc}</p>
             </div>
           ))}
         </div>

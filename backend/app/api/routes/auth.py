@@ -1,6 +1,10 @@
 import hashlib
+import json
+import logging
 import secrets
 from datetime import datetime, timedelta, timezone
+
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from google.auth.transport import requests as google_requests
@@ -19,8 +23,10 @@ from app.core.security import (
     verify_password,
 )
 from app.models.user import EmailVerificationToken, PasswordResetToken, User
+from app.services.email_service import send_password_reset_email
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class RegisterRequest(BaseModel):
@@ -65,6 +71,9 @@ class UserRead(BaseModel):
     full_name: str
     email: str
     role: str
+    account_role: str | None = None
+    onboarding_completed: bool = False
+    profile_metadata: dict | None = None
     avatar_url: str | None = None
     email_verified: bool = False
     created_at: datetime
@@ -77,11 +86,20 @@ class AuthResponse(BaseModel):
 
 
 def _to_user_read(user: User) -> UserRead:
+    meta = None
+    if user.profile_metadata:
+        try:
+            meta = json.loads(user.profile_metadata)
+        except Exception:
+            meta = None
     return UserRead(
         id=user.id,
         full_name=user.full_name,
         email=user.email,
         role=user.role,
+        account_role=user.account_role,
+        onboarding_completed=bool(user.onboarding_completed),
+        profile_metadata=meta,
         avatar_url=user.avatar_url,
         email_verified=user.email_verified,
         created_at=user.created_at,
@@ -156,9 +174,13 @@ def google_sign_in(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
         )
     try:
         idinfo = google_id_token.verify_oauth2_token(
-            payload.id_token, google_requests.Request(), client_id
+            payload.id_token,
+            google_requests.Request(),
+            client_id,
+            clock_skew_in_seconds=10,
         )
     except Exception as exc:
+        logger.warning("Google ID token verification failed: %s: %s", type(exc).__name__, str(exc))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid Google ID token.",
@@ -225,6 +247,7 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
             )
         )
         db.commit()
+        send_password_reset_email(user.email, raw_token)
     return {"message": "If an account exists for that email, a password reset link has been prepared."}
 
 
@@ -269,6 +292,91 @@ def verify_email(token: str, db: Session = Depends(get_db)):
         record.used_at = now
         db.commit()
     return {"message": "Email verified successfully."}
+
+
+class SelectRoleRequest(BaseModel):
+    account_role: Literal["client", "freelancer"]
+
+
+@router.post("/select-role", response_model=UserRead)
+def select_account_role(
+    payload: SelectRoleRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Persist initial account role (client or freelancer) once for the authenticated user."""
+    if current_user.account_role in ("client", "freelancer"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Account role is already set.",
+        )
+    current_user.account_role = payload.account_role
+    db.commit()
+    db.refresh(current_user)
+    return _to_user_read(current_user)
+
+
+class CompleteOnboardingRequest(BaseModel):
+    full_name: str = Field(..., min_length=1, max_length=255)
+    company_name: str | None = Field(default=None, max_length=255)
+    project_categories: list[str] = Field(default_factory=list)
+    hiring_needs: str | None = Field(default=None, max_length=2000)
+    professional_title: str | None = Field(default=None, max_length=255)
+    skills: list[str] = Field(default_factory=list)
+    experience_level: Literal["Beginner", "Intermediate", "Experienced"] | None = None
+    portfolio_url: str | None = Field(default=None, max_length=500)
+    bio: str | None = Field(default=None, max_length=2000)
+
+
+@router.post("/complete-onboarding", response_model=UserRead)
+def complete_onboarding(
+    payload: CompleteOnboardingRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Persist role-specific onboarding profile for the authenticated user."""
+    if current_user.account_role not in ("client", "freelancer"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Account role must be selected before completing onboarding.",
+        )
+
+    full_name = payload.full_name.strip()
+    if not full_name:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Full name is required.")
+
+    if current_user.account_role == "client":
+        meta = {
+            "company_name": (payload.company_name or "").strip() or None,
+            "project_categories": [c.strip() for c in payload.project_categories if c.strip()],
+            "hiring_needs": (payload.hiring_needs or "").strip() or None,
+        }
+    else:
+        if not (payload.professional_title or "").strip():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Professional title is required for freelancers.",
+            )
+        portfolio = (payload.portfolio_url or "").strip() or None
+        if portfolio and not (portfolio.startswith("http://") or portfolio.startswith("https://")):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Portfolio URL must start with http:// or https://.",
+            )
+        meta = {
+            "professional_title": payload.professional_title.strip(),
+            "skills": [s.strip() for s in payload.skills if s.strip()],
+            "experience_level": payload.experience_level or "Intermediate",
+            "portfolio_url": portfolio,
+            "bio": (payload.bio or "").strip() or None,
+        }
+
+    current_user.full_name = full_name
+    current_user.profile_metadata = json.dumps(meta)
+    current_user.onboarding_completed = True
+    db.commit()
+    db.refresh(current_user)
+    return _to_user_read(current_user)
 
 
 @router.get("/me", response_model=UserRead)

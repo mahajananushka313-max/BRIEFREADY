@@ -11,6 +11,7 @@ from app.models.client_share import ApprovalRecord, ClientShareSession
 from app.models.deliverable import Deliverable
 from app.models.project import Project
 from app.models.requirement import Requirement
+from app.services import notification_service
 from app.schemas.client_portal import (
     ApprovalRecordRead,
     ClientShareCreateRequest,
@@ -214,6 +215,14 @@ def submit_public_clarification_answer(
             note = f"\n\n[Client Response]: {clarification.answer}"
             req.description = (req.description or "") + note
 
+    notification_service.create_notification(
+        db,
+        project_id=session.project_id,
+        event_type="clarification_answered",
+        title="Client answered clarification",
+        related_resource_id=clarification.id,
+        event_key=f"clarif_ans:{clarification.id}",
+    )
     db.commit()
     db.refresh(clarification)
     return clarification
@@ -267,6 +276,14 @@ def submit_public_approval(
         if project:
             project.status = "approved"
 
+    notification_service.create_notification(
+        db,
+        project_id=project_id,
+        event_type=f"brief_{payload.decision}",
+        title=f"Client {payload.decision.replace('_', ' ')} Brief v{latest_brief.version}",
+        related_resource_id=latest_brief.id,
+        event_key=f"approval:{record.id}",
+    )
     db.commit()
     db.refresh(record)
     return record

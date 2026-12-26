@@ -6,7 +6,20 @@ from app.models.clarification import Clarification
 from app.models.client_share import ApprovalRecord, ClientShareSession
 from app.models.deliverable import Deliverable
 from app.models.evidence import Evidence
-from app.models.lifecycle import AcceptanceCriterion, ProjectActivityEvent, ScopeChange
+from app.models.lifecycle import (
+    AcceptanceCriterion,
+    ChangeRequest,
+    ChangeRequestComment,
+    MeetingExtraction,
+    MeetingTranscript,
+    ProjectActivityEvent,
+    ProjectNotification,
+    ProjectRisk,
+    ProjectRiskEvent,
+    RequirementDependency,
+    ScopeChange,
+)
+from app.models.collaboration import ProjectApplication, ProjectCollaborator
 from app.models.project import Project
 from app.models.requirement import Requirement
 from app.models.scope_issue import ScopeIssue
@@ -15,6 +28,8 @@ from app.models.user import EmailVerificationToken, PasswordResetToken, User
 
 __all__ = [
     "Project",
+    "ProjectCollaborator",
+    "ProjectApplication",
     "SourceDocument",
     "AnalysisRun",
     "AppSettings",
@@ -29,6 +44,14 @@ __all__ = [
     "ScopeChange",
     "AcceptanceCriterion",
     "ProjectActivityEvent",
+    "RequirementDependency",
+    "ProjectRisk",
+    "ProjectRiskEvent",
+    "ChangeRequest",
+    "ChangeRequestComment",
+    "ProjectNotification",
+    "MeetingTranscript",
+    "MeetingExtraction",
     "ChatConversation",
     "ChatMessage",
     "User",

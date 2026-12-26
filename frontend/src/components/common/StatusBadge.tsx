@@ -3,24 +3,24 @@ interface StatusBadgeProps {
 }
 
 const STYLES: Record<string, string> = {
-  confirmed: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
-  completed: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
-  resolved: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
-  final: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
-  active: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  answered: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  in_progress: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  needs_clarification: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
-  open: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
-  pending: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
-  missing: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
-  failed: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
-  demo: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  gemini: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  confirmed: 'bg-[#65DDA5]/15 text-[#65DDA5] border-[#65DDA5]/40',
+  completed: 'bg-[#65DDA5]/15 text-[#65DDA5] border-[#65DDA5]/40',
+  resolved: 'bg-[#65DDA5]/15 text-[#65DDA5] border-[#65DDA5]/40',
+  final: 'bg-[#65DDA5]/15 text-[#65DDA5] border-[#65DDA5]/40',
+  active: 'bg-[#83BDFF]/15 text-[#83BDFF] border-[#83BDFF]/40',
+  answered: 'bg-[#83BDFF]/15 text-[#83BDFF] border-[#83BDFF]/40',
+  in_progress: 'bg-[#FFC16E]/15 text-[#FFC16E] border-[#FFC16E]/40',
+  needs_clarification: 'bg-[#FFC16E]/15 text-[#FFC16E] border-[#FFC16E]/40',
+  open: 'bg-[#FFC16E]/15 text-[#FFC16E] border-[#FFC16E]/40',
+  pending: 'bg-[#FFC16E]/15 text-[#FFC16E] border-[#FFC16E]/40',
+  missing: 'bg-[#FF7185]/15 text-[#FF7185] border-[#FF7185]/40',
+  failed: 'bg-[#FF7185]/15 text-[#FF7185] border-[#FF7185]/40',
+  demo: 'bg-[#C6A2FF]/15 text-[#C6A2FF] border-[#C6A2FF]/40',
+  gemini: 'bg-[#C6A2FF]/15 text-[#C6A2FF] border-[#C6A2FF]/40',
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const cls = STYLES[status] || 'bg-slate-800 text-slate-300 border-slate-700';
+  const cls = STYLES[status] || 'bg-[#382131] text-[#E0C9D2] border-[#4B3041]';
   return (
     <span
       className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium capitalize ${cls}`}

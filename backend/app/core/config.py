@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     GEMINI_FALLBACK_MODEL: str = ""
 
     GOOGLE_CLIENT_ID: str = ""
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    FRONTEND_URL: str = "https://briefready-f.onrender.com"
     GOOGLE_CLIENT_SECRET: str = ""
     GOOGLE_REDIRECT_URI: str = "http://localhost:5173/login"
 

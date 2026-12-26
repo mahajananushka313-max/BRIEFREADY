@@ -1,41 +1,27 @@
 # BriefReady Architecture
 
-## Overview
+## System Overview
 
-BriefReady is a decoupled full-stack application for ingesting project source documents, extracting and classifying requirements, mapping evidence to exact source text spans, managing stakeholder clarifications, and generating versioned project briefs.
+BriefReady is a full-stack AI-powered project scoping and collaboration platform built with a **React + TypeScript** frontend, a **FastAPI + SQLAlchemy** backend, **Neon PostgreSQL** (SQLite for local/isolated testing), and **Google Gemini** for requirement extraction and conversational assistance.
 
-- **Frontend (`frontend/`)**: React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + Lucide React.
-- **Backend (`backend/`)**: FastAPI + SQLAlchemy 2.x + Pydantic v2 + SQLite (with WAL/foreign-key pragmas) + Google Gemini AI (`google-genai`).
+## Frontend Architecture (`frontend/`)
 
-## Separation of Concerns
+- **Routing & Layouts:** `App.tsx` defines public routes (`/`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/client/:token`, `/invitations/accept`), onboarding routes (`/onboarding/role`, `/onboarding/client`, `/onboarding/freelancer`), and authenticated workspace routes wrapped in `AppLayout.tsx` (with `NotificationBell`, `QuickActionDock`, and `FloatingAssistant`).
+- **Role-Aware Workspaces:** `ClientDashboard.tsx` and `Dashboard.tsx` route clients and freelancers to tailored views while sharing `ProjectDetails.tsx` and `Round3IntelligencePanel.tsx` for project-level analysis.
+- **Services:** Typed API clients in `frontend/src/services/` (`api.ts`, `round3Service.ts`, `chatService.ts`, `collaborationService.ts`, `discoveryService.ts`, `directoryService.ts`, etc.).
 
-1. **Frontend (`frontend/src/`)**:
-   - `pages/`: Route-level views (`Dashboard`, `Projects`, `NewProject`, `ProjectDetails`, `Analysis`, `BriefEditor`, `NotFound`).
-   - `components/`: Reusable UI modules grouped by domain (`common`, `layout`, `dashboard`, `workspace`, `requirements`, `evidence`, `clarification`, `deliverables`, `brief`).
-   - `services/`: Typed HTTP client (`api.ts`) and domain API services (`projectService.ts`, `analysisService.ts`, plus document, evidence, clarification, deliverable, and brief service helpers).
-   - `layouts/`: Shared application shell (`AppLayout.tsx`).
+## Backend Architecture (`backend/`)
 
-2. **Backend (`backend/app/`)**:
-   - `api/routes/`: FastAPI routers for `projects`, `documents` (source document management), `analysis`, `requirements`, `evidence`, `clarifications`, `deliverables`, and `briefs`.
-   - `core/`: Configuration (`config.py` via `pydantic-settings`), database session/engine & SQLite persistence (`database.py`), and security utilities (`security.py`).
-   - `models/`: SQLAlchemy ORM models with explicit foreign keys, indexes, and cascade rules.
-   - `schemas/`: Pydantic v2 request/response schemas.
-   - `services/`: Business logic orchestration (`project_service.py`, `document_service.py`, `analysis_service.py`, `brief_service.py`).
-   - `ai/`: Gemini client (`gemini_client.py`), prompt templates (`prompts.py`), extraction (`extraction.py`), classification (`classification.py`), evidence mapping (`evidence_mapping.py`), and clarification engine (`clarification_engine.py`), with clean separation between `DEMO_MODE` and Live Gemini API Mode.
+- **API Layer (`app/api/router.py`):** Modular FastAPI routers under `/api/v1` with JWT authentication (`get_current_user`) and RBAC (`ADMIN` / `USER`) + participant role checks (`client` / `freelancer`).
+- **Service Layer (`app/services/`):**
+  - `analysis_service.py`: Orchestrates `AnalysisRun` execution, Gemini/Demo extraction, `Evidence` span mapping, `Clarification` deduplication, `Deliverable` creation, and automatic `scope_service.analyze_project_scope()` execution on completion.
+  - `evidence_service.py`: Verifies `Evidence` excerpts against `SourceDocument.extracted_text` (exact slice, whitespace-normalized fallback, or `unsupported`).
+  - `scope_service.py`: Deterministic **ScopeGuard** issue detection and **ReadyCheck** (`calculate_readiness`) scoring.
+  - `requirement_service.py`: Scopes default `list_project_requirements()` queries to the latest completed `AnalysisRun` (plus manual requirements) and uses `selectinload(Evidence.source_document)` to prevent N+1 queries.
+  - `notification_service.py`: Resolves authorized recipients (`project.user_id` + accepted `ProjectCollaborator`s, excluding `actor_user_id`) with per-`(user_id, event_key)` deduplication.
+  - `client_portal_service.py`: SHA-256 token-hashed external portal sessions with rate limiting (`SlidingWindowRateLimiter`).
 
-## Key Architectural Guarantees
+## Database & AI Integration
 
-1. **Source Document Management**:
-   - Uploaded files and pasted text are stored as `SourceDocument` records with file metadata (`filename`, `mime_type`, `file_size`, `checksum`), `extracted_text`, and `source_reference`.
-2. **Non-Fabricated Evidence Mapping**:
-   - Every `Evidence` record must reference a valid `SourceDocument` (`source_document_id`), include exact `excerpt` text, and store validated `start_offset` and `end_offset` indices against `SourceDocument.extracted_text` (`0 <= start_offset < end_offset <= len(extracted_text)`).
-   - Evidence mapping verifies substring alignment before persisting; fabricated or unverified quotes are rejected.
-3. **Analysis Versioning**:
-   - Each analysis run creates an `AnalysisRun` record with an incrementing `version` per project, `status`, `mode` (`demo` | `gemini`), and timestamps.
-   - Requirements, evidence, clarifications, and deliverables are linked to `analysis_run_id` so reanalysis preserves historical runs instead of silently overwriting previous results.
-4. **Clarification Persistence & Requirement Associations**:
-   - `Clarification` records persist stakeholder `answer`, `answered_at`, and `status` (`open` | `answered` | `resolved`), and optionally link to a specific `requirement_id` (`SET NULL` on requirement delete).
-5. **SQLite Persistence**:
-   - `DATABASE_URL=sqlite:///./briefready.db` persists to disk across backend restarts.
-   - SQLite `PRAGMA foreign_keys=ON` is enforced on every connection so `ON DELETE CASCADE` and `ON DELETE SET NULL` behave reliably.
-   - `Base.metadata.create_all(bind=engine)` runs at startup (via FastAPI lifespan) to ensure tables exist without manual migration steps in development.
+- **PostgreSQL / SQLite:** SQLAlchemy ORM with `pool_pre_ping=True` and `pool_recycle=300` for Neon scale-to-zero resilience.
+- **Gemini AI:** `GeminiClient` with bounded retries and automatic Demo Mode fallback when `ai_mode != "live"` or no API key is configured.

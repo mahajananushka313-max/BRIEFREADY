@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_participant_role
 from app.models.user import User
 from app.schemas.deliverable import DeliverableCreate, DeliverableRead, DeliverableUpdate
 from app.services import deliverable_service, project_service
@@ -39,6 +39,8 @@ def update_deliverable(
 ):
     deliv = deliverable_service.get_deliverable(db, deliverable_id)
     project_service.get_project(db, deliv.project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
+    if payload.status == "completed":
+        require_participant_role(current_user, ("client",))
     return deliverable_service.update_deliverable(db, deliverable_id, payload)
 
 

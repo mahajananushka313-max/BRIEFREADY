@@ -39,13 +39,13 @@ export function QuickActionDock() {
   ];
 
   return (
-    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 hidden sm:flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-[#13151C]/90 backdrop-blur-md px-2.5 py-1.5 shadow-xl">
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 hidden sm:flex items-center gap-1.5 rounded-full border border-[#4B3041] bg-[#20131D]/90 backdrop-blur-md px-2.5 py-1.5 shadow-xl">
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
         aria-expanded={expanded}
         aria-label="Toggle Quick Action Dock"
-        className="inline-flex items-center gap-1.5 rounded-full bg-[#191B24] px-3 py-1.5 text-[11px] font-medium text-[#A78BFA] hover:bg-[#20222D] transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-full bg-[#291923] px-3 py-1.5 text-[11px] font-medium text-[#E85D87] hover:bg-[#20131D] transition-colors"
       >
         <Zap className="h-3.5 w-3.5" />
         <span>Quick Actions</span>
@@ -62,7 +62,7 @@ export function QuickActionDock() {
               onClick();
               setExpanded(false);
             }}
-            className="rounded-full p-2 text-[#A4A2AF] hover:bg-[#20222D] hover:text-[#F4F1FA] transition-colors focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
+            className="rounded-full p-2 text-[#E0C9D2] hover:bg-[#20131D] hover:text-[#FFF0F4] transition-colors focus:outline-none focus:ring-2 focus:ring-[#E85D87]"
           >
             <Icon className="h-3.5 w-3.5" />
           </button>

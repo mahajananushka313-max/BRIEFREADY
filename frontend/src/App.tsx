@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ToastProvider } from './components/common/Toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppLayout } from './layouts/AppLayout';
+import { AcceptInvitation } from './pages/AcceptInvitation';
 import { Analysis } from './pages/Analysis';
 import { BriefEditor } from './pages/BriefEditor';
 import { BriefLibrary } from './pages/BriefLibrary';
@@ -19,20 +20,41 @@ import { NotFound } from './pages/NotFound';
 import { Profile } from './pages/Profile';
 import { ProjectDetails } from './pages/ProjectDetails';
 import { Projects } from './pages/Projects';
+import { ClientDashboard } from './pages/ClientDashboard';
+import { ClientOnboarding } from './pages/ClientOnboarding';
+import { FreelancerDirectory } from './pages/FreelancerDirectory';
+import { FreelancerOnboarding } from './pages/FreelancerOnboarding';
+import { ResetPassword } from './pages/ResetPassword';
+import { RoleSelection } from './pages/RoleSelection';
 import { Settings } from './pages/Settings';
 import { Signup } from './pages/Signup';
 
 function AppShell({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0f1115] flex items-center justify-center text-xs text-slate-400">
+      <div className="min-h-screen bg-[#170F15] flex items-center justify-center text-xs text-[#E0C9D2]">
         Loading workspace...
       </div>
     );
   }
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+  if (!user.account_role) {
+    return <Navigate to="/onboarding/role" replace />;
+  }
+  if (!user.onboarding_completed) {
+    return (
+      <Navigate
+        to={user.account_role === 'client' ? '/client/onboarding' : '/freelancer/onboarding'}
+        replace
+      />
+    );
+  }
+  if (user.account_role === 'client' && location.pathname === '/dashboard') {
+    return <Navigate to="/client/dashboard" replace />;
   }
   return <AppLayout>{children}</AppLayout>;
 }
@@ -47,8 +69,15 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/invitations/accept" element={<AcceptInvitation />} />
+            <Route path="/onboarding/role" element={<RoleSelection />} />
+            <Route path="/client/onboarding" element={<ClientOnboarding />} />
+            <Route path="/freelancer/onboarding" element={<FreelancerOnboarding />} />
             <Route path="/client/:token" element={<ClientPortal />} />
             <Route path="/dashboard" element={<AppShell><Dashboard /></AppShell>} />
+            <Route path="/client/dashboard" element={<AppShell><ClientDashboard /></AppShell>} />
+            <Route path="/directory" element={<AppShell><FreelancerDirectory /></AppShell>} />
             <Route path="/projects" element={<AppShell><Projects /></AppShell>} />
             <Route path="/projects/new" element={<AppShell><NewProject /></AppShell>} />
             <Route path="/projects/:projectId" element={<AppShell><ProjectDetails /></AppShell>} />

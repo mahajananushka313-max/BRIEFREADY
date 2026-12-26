@@ -1,6 +1,6 @@
-import { HelpCircle } from 'lucide-react';
+import { ArrowLeft, HelpCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorBanner } from '../components/common/ErrorBanner';
 import { SkeletonRows } from '../components/common/Skeleton';
@@ -11,6 +11,8 @@ import { clarificationService } from '../services/workspaceService';
 import type { Clarification, Project } from '../types';
 
 export function GlobalClarifications() {
+  const [searchParams] = useSearchParams();
+  const projectIdFilter = searchParams.get('projectId');
   const { showToast } = useToast();
   const [items, setItems] = useState<Array<Clarification & { projectName: string }>>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -21,8 +23,11 @@ export function GlobalClarifications() {
     async function load() {
       try {
         const projects: Project[] = await projectService.list();
+        const targetProjects = projectIdFilter
+          ? projects.filter((p) => p.id === projectIdFilter)
+          : projects;
         const nested = await Promise.all(
-          projects.map(async (p) => {
+          targetProjects.map(async (p) => {
             const clars = await clarificationService.list(p.id).catch(() => []);
             return clars.map((c) => ({ ...c, projectName: p.name }));
           })
@@ -51,9 +56,18 @@ export function GlobalClarifications() {
 
   return (
     <div className="space-y-5">
+      {projectIdFilter && (
+        <Link
+          to={`/projects/${projectIdFilter}`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF7FA8] hover:text-[#FFF0F4]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Project Workspace
+        </Link>
+      )}
       <div>
-        <h1 className="text-xl font-semibold text-slate-100">Clarification Centre</h1>
-        <p className="text-xs text-slate-400">Resolve open stakeholder questions across all projects.</p>
+        <h1 className="text-xl font-semibold text-[#FFF0F4]">Clarification Centre</h1>
+        <p className="text-xs text-[#E0C9D2]">Resolve open stakeholder questions across all projects.</p>
       </div>
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
@@ -69,21 +83,21 @@ export function GlobalClarifications() {
       ) : (
         <div className="space-y-3">
           {items.map((c) => (
-            <div key={c.id} className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4 space-y-2.5">
+            <div key={c.id} className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <Link
                     to={`/projects/${c.project_id}/analysis?tab=clarifications`}
-                    className="text-[11px] font-medium text-violet-300 hover:underline"
+                    className="text-[11px] font-medium text-[#FF7FA8] hover:underline"
                   >
                     {c.projectName}
                   </Link>
-                  <p className="mt-0.5 text-sm font-medium text-slate-100">{c.question}</p>
+                  <p className="mt-0.5 text-sm font-medium text-[#FFF0F4]">{c.question}</p>
                 </div>
                 <StatusBadge status={c.status} />
               </div>
               {c.answer ? (
-                <p className="rounded-lg bg-[#0f1115] px-3 py-2 text-xs text-emerald-300">
+                <p className="rounded-lg bg-[#170F15] px-3 py-2 text-xs text-emerald-300">
                   Answer: {c.answer}
                 </p>
               ) : (
@@ -93,12 +107,12 @@ export function GlobalClarifications() {
                     value={answers[c.id] || ''}
                     onChange={(e) => setAnswers((p) => ({ ...p, [c.id]: e.target.value }))}
                     placeholder="Enter stakeholder answer..."
-                    className="flex-1 rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-1.5 text-xs text-slate-200 focus:border-violet-500 focus:outline-none"
+                    className="flex-1 rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-1.5 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => handleAnswer(c.id)}
-                    className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-500"
+                    className="rounded-lg bg-[#E85D87] px-3 py-1.5 text-xs font-medium text-[#FFF0F4] hover:bg-[#FF7FA8]"
                   >
                     Save Answer
                   </button>

@@ -161,7 +161,7 @@ export function ChaosToClarityHeroVisual() {
   return (
     <div
       ref={containerRef}
-      className="rounded-2xl border border-white/[0.09] bg-[#13151C] p-4 sm:p-5 shadow-2xl space-y-4"
+      className="rounded-2xl border border-[#4B3041] bg-[#20131D] p-4 sm:p-5 shadow-2xl space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
         <div className="flex items-center gap-1.5">
@@ -172,8 +172,8 @@ export function ChaosToClarityHeroVisual() {
               onClick={() => setState(s)}
               className={`font-display rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wider transition-colors ${
                 state === s
-                  ? 'bg-[#8B5CF6] text-white'
-                  : 'bg-[#191B24] text-[#A4A2AF] hover:text-[#F4F1FA]'
+                  ? 'bg-[#E85D87] text-[#FFF0F4]'
+                  : 'bg-[#291923] text-[#E0C9D2] hover:text-[#FFF0F4]'
               }`}
             >
               {s}
@@ -185,7 +185,7 @@ export function ChaosToClarityHeroVisual() {
           type="button"
           onClick={() => setCycle((c) => c + 1)}
           aria-label="Replay animation"
-          className="inline-flex items-center gap-1 rounded-md border border-white/[0.09] bg-[#191B24] px-2.5 py-1 text-[11px] font-medium text-[#A4A2AF] hover:text-[#F4F1FA]"
+          className="inline-flex items-center gap-1 rounded-md border border-[#4B3041] bg-[#291923] px-2.5 py-1 text-[11px] font-medium text-[#E0C9D2] hover:text-[#FFF0F4]"
         >
           <RotateCcw className="h-3 w-3" />
           Replay
@@ -202,7 +202,7 @@ export function ChaosToClarityHeroVisual() {
                 style={{ animationDelay: `${idx * 100}ms` }}
                 className={`${
                   card.hideOnMobile ? 'hidden sm:block' : ''
-                } animate-float-slow font-display rounded-lg border border-white/[0.09] bg-[#191B24] px-3 py-2.5 text-xs font-medium text-[#F4F1FA] shadow-md ${card.rotate}`}
+                } animate-float-slow font-display rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-2.5 text-xs font-medium text-[#FFF0F4] shadow-md ${card.rotate}`}
               >
                 “{card.raw}”
               </div>
@@ -213,18 +213,18 @@ export function ChaosToClarityHeroVisual() {
 
       {/* SCENE 2: ANALYSING */}
       {state === 'ANALYSING' && (
-        <div className="min-h-[320px] flex flex-col items-center justify-center text-center space-y-4 rounded-xl border border-[#A78BFA]/25 bg-[#191B24]/80 p-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#A78BFA]/40 bg-[#A78BFA]/15">
-            <Sparkles className="h-6 w-6 text-[#A78BFA] animate-pulse" />
+        <div className="min-h-[320px] flex flex-col items-center justify-center text-center space-y-4 rounded-xl border border-[#E85D87]/25 bg-[#291923]/80 p-6">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E85D87]/40 bg-[#E85D87]/15">
+            <Sparkles className="h-6 w-6 text-[#E85D87] animate-pulse" />
           </div>
           <div className="space-y-1">
-            <p className="font-display text-sm font-semibold text-[#F4F1FA]">
+            <p className="font-display text-sm font-semibold text-[#FFF0F4]">
               Intelligence Activation
             </p>
-            <p className="text-xs text-[#A78BFA]">{ANALYSING_MESSAGES[msgIdx]}</p>
+            <p className="text-xs text-[#E85D87]">{ANALYSING_MESSAGES[msgIdx]}</p>
           </div>
-          <div className="w-full max-w-xs h-1 overflow-hidden rounded-full bg-[#20222D]">
-            <div className="h-full w-3/4 rounded-full bg-[#8B5CF6] transition-all duration-700" />
+          <div className="w-full max-w-xs h-1 overflow-hidden rounded-full bg-[#20131D]">
+            <div className="h-full w-3/4 rounded-full bg-[#E85D87] transition-all duration-700" />
           </div>
         </div>
       )}
@@ -240,7 +240,7 @@ export function ChaosToClarityHeroVisual() {
               {THOUGHT_CARDS.filter((c) => c.category === 'confirmed').map((c) => (
                 <div
                   key={c.id}
-                  className="rounded border border-[#91D6AD]/25 bg-[#191B24] px-2.5 py-1.5 text-[11px] text-[#F4F1FA]"
+                  className="rounded border border-[#91D6AD]/25 bg-[#291923] px-2.5 py-1.5 text-[11px] text-[#FFF0F4]"
                 >
                   {c.sortedLabel}
                 </div>
@@ -256,7 +256,7 @@ export function ChaosToClarityHeroVisual() {
               {THOUGHT_CARDS.filter((c) => c.category === 'clarification').map((c) => (
                 <div
                   key={c.id}
-                  className="rounded border border-[#E7BD77]/25 bg-[#191B24] px-2.5 py-1.5 text-[11px] text-[#F4F1FA]"
+                  className="rounded border border-[#E7BD77]/25 bg-[#291923] px-2.5 py-1.5 text-[11px] text-[#FFF0F4]"
                 >
                   {c.sortedLabel}
                 </div>
@@ -272,7 +272,7 @@ export function ChaosToClarityHeroVisual() {
               {THOUGHT_CARDS.filter((c) => c.category === 'missing').map((c) => (
                 <div
                   key={c.id}
-                  className="rounded border border-[#B69AFF]/25 bg-[#191B24] px-2.5 py-1.5 text-[11px] text-[#F4F1FA]"
+                  className="rounded border border-[#B69AFF]/25 bg-[#291923] px-2.5 py-1.5 text-[11px] text-[#FFF0F4]"
                 >
                   {c.sortedLabel}
                 </div>
@@ -284,15 +284,15 @@ export function ChaosToClarityHeroVisual() {
 
       {/* SCENE 4: STRUCTURED */}
       {state === 'STRUCTURED' && (
-        <div className="min-h-[320px] rounded-xl border border-[#A78BFA]/30 bg-[#191B24] p-5 flex flex-col justify-between space-y-4">
+        <div className="min-h-[320px] rounded-xl border border-[#E85D87]/30 bg-[#291923] p-5 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#A78BFA]" />
+              <FileText className="h-4 w-4 text-[#E85D87]" />
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-[#A4A2AF]">
+                <p className="text-[10px] uppercase tracking-wider text-[#E0C9D2]">
                   PROJECT: Urban Aura
                 </p>
-                <p className="font-display text-sm font-semibold text-[#F4F1FA]">
+                <p className="font-display text-sm font-semibold text-[#FFF0F4]">
                   DOCUMENT: Project Brief
                 </p>
               </div>
@@ -314,17 +314,17 @@ export function ChaosToClarityHeroVisual() {
             ].map(([label, val]) => (
               <div
                 key={label}
-                className="rounded-lg border border-white/[0.06] bg-[#13151C] px-3 py-2"
+                className="rounded-lg border border-[#4B3041] bg-[#20131D] px-3 py-2"
               >
-                <span className="block text-[10px] uppercase tracking-wider text-[#A78BFA]">
+                <span className="block text-[10px] uppercase tracking-wider text-[#E85D87]">
                   {label}
                 </span>
-                <span className="text-[11px] text-[#F4F1FA]">{val}</span>
+                <span className="text-[11px] text-[#FFF0F4]">{val}</span>
               </div>
             ))}
           </div>
 
-          <p className="font-display text-xs font-medium text-[#A78BFA]">
+          <p className="font-display text-xs font-medium text-[#E85D87]">
             “From scattered conversations to structured clarity.”
           </p>
         </div>

@@ -3,6 +3,11 @@ export interface Project {
   name: string;
   description: string | null;
   client_name: string | null;
+  category?: string | null;
+  expected_deliverables?: string | null;
+  budget_range?: string | null;
+  expected_timeline?: string | null;
+  is_published?: boolean;
   status: string;
   created_at: string;
   updated_at: string;

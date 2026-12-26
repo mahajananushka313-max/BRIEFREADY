@@ -179,3 +179,14 @@ def validate_upload_file(filename: str, content: bytes) -> tuple[str, str]:
     sanitized = SAFE_FILENAME_RE.sub("_", Path(filename).name).strip("._") or "document"
     checksum = hashlib.sha256(content).hexdigest()
     return f"{uuid4().hex}_{sanitized}", checksum
+
+
+def require_participant_role(user, allowed_roles: tuple[str, ...]) -> None:
+    """Enforce client/freelancer account_role on role-specific actions while preserving ADMIN and legacy None."""
+    if user.role == "ADMIN" or getattr(user, "account_role", None) is None:
+        return
+    if user.account_role not in allowed_roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"This action requires one of the following account roles: {', '.join(allowed_roles)}.",
+        )

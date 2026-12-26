@@ -32,17 +32,17 @@ export function RequirementSorter() {
   }
 
   return (
-    <section id="features" className="border-b border-white/[0.09] bg-[#0D0E12] py-16 sm:py-24">
+    <section id="features" className="border-b border-[#4B3041] bg-[#170F15] py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8 space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A78BFA]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E85D87]">
               Interactive Classification • Learning Demo
             </p>
-            <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#F4F1FA] sm:text-3xl">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#FFF0F4] sm:text-3xl">
               Not every client statement is a confirmed requirement.
             </h2>
-            <p className="text-sm text-[#A4A2AF]">
+            <p className="text-sm text-[#E0C9D2]">
               BriefReady separates what is known, what needs clarification and what is still
               missing. Drag cards between columns—or click a card, then click a column header to
               move it.
@@ -55,7 +55,7 @@ export function RequirementSorter() {
               setCards(INITIAL_SORTER_CARDS);
               setSelectedId(null);
             }}
-            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-white/[0.09] bg-[#191B24] px-3 py-1.5 text-xs font-medium text-[#A4A2AF] hover:text-[#F4F1FA]"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-1.5 text-xs font-medium text-[#E0C9D2] hover:text-[#FFF0F4]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Board
@@ -80,8 +80,8 @@ export function RequirementSorter() {
                 }}
                 className={`rounded-xl border p-4 transition-colors min-h-[240px] ${
                   isDropTarget
-                    ? 'border-[#A78BFA] bg-[#20222D]'
-                    : 'border-white/[0.09] bg-[#13151C]'
+                    ? 'border-[#E85D87] bg-[#20131D]'
+                    : 'border-[#4B3041] bg-[#20131D]'
                 }`}
               >
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.07]">
@@ -96,7 +96,7 @@ export function RequirementSorter() {
                   >
                     {col.label}
                   </button>
-                  <span className="rounded-md bg-[#191B24] px-2 py-0.5 text-[11px] font-medium text-[#A4A2AF]">
+                  <span className="rounded-md bg-[#291923] px-2 py-0.5 text-[11px] font-medium text-[#E0C9D2]">
                     {colCards.length}
                   </span>
                 </div>
@@ -125,12 +125,12 @@ export function RequirementSorter() {
                         aria-pressed={isSelected}
                         className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs cursor-grab active:cursor-grabbing transition-all ${
                           isSelected
-                            ? 'border-[#A78BFA] bg-[#20222D] text-[#F4F1FA]'
-                            : 'border-white/[0.07] bg-[#191B24] text-[#F4F1FA] hover:border-white/20'
+                            ? 'border-[#E85D87] bg-[#20131D] text-[#FFF0F4]'
+                            : 'border-white/[0.07] bg-[#291923] text-[#FFF0F4] hover:border-[#4B3041]'
                         }`}
                       >
                         <span>{card.title}</span>
-                        <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#A4A2AF]" />
+                        <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#E0C9D2]" />
                       </div>
                     );
                   })}

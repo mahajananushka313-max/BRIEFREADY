@@ -1,6 +1,6 @@
-import { CheckSquare } from 'lucide-react';
+import { ArrowLeft, CheckSquare } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorBanner } from '../components/common/ErrorBanner';
 import { SkeletonRows } from '../components/common/Skeleton';
@@ -11,6 +11,8 @@ import { deliverableService } from '../services/workspaceService';
 import type { Deliverable, Project } from '../types';
 
 export function GlobalDeliverables() {
+  const [searchParams] = useSearchParams();
+  const projectIdFilter = searchParams.get('projectId');
   const { showToast } = useToast();
   const [items, setItems] = useState<Array<Deliverable & { projectName: string }>>([]);
   const [loading, setLoading] = useState(true);
@@ -20,8 +22,11 @@ export function GlobalDeliverables() {
     async function load() {
       try {
         const projects: Project[] = await projectService.list();
+        const targetProjects = projectIdFilter
+          ? projects.filter((p) => p.id === projectIdFilter)
+          : projects;
         const nested = await Promise.all(
-          projects.map(async (p) => {
+          targetProjects.map(async (p) => {
             const list = await deliverableService.list(p.id).catch(() => []);
             return list.map((d) => ({ ...d, projectName: p.name }));
           })
@@ -49,9 +54,18 @@ export function GlobalDeliverables() {
 
   return (
     <div className="space-y-5">
+      {projectIdFilter && (
+        <Link
+          to={`/projects/${projectIdFilter}`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF7FA8] hover:text-[#FFF0F4]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Project Workspace
+        </Link>
+      )}
       <div>
-        <h1 className="text-xl font-semibold text-slate-100">Deliverables</h1>
-        <p className="text-xs text-slate-400">Track deliverable completion across all workspaces.</p>
+        <h1 className="text-xl font-semibold text-[#FFF0F4]">Deliverables</h1>
+        <p className="text-xs text-[#E0C9D2]">Track deliverable completion across all workspaces.</p>
       </div>
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
@@ -69,7 +83,7 @@ export function GlobalDeliverables() {
           {items.map((d) => (
             <div
               key={d.id}
-              className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-[#14171d] px-4 py-3"
+              className="flex items-center justify-between rounded-xl border border-[#4B3041]/80 bg-[#291923] px-4 py-3"
             >
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
@@ -81,14 +95,14 @@ export function GlobalDeliverables() {
                 <div>
                   <span
                     className={`text-sm ${
-                      d.status === 'completed' ? 'line-through text-slate-500' : 'text-slate-100'
+                      d.status === 'completed' ? 'line-through text-[#C4AAB7]' : 'text-[#FFF0F4]'
                     }`}
                   >
                     {d.title}
                   </span>
                   <Link
                     to={`/projects/${d.project_id}/analysis?tab=deliverables`}
-                    className="block text-[11px] text-violet-300 hover:underline"
+                    className="block text-[11px] text-[#FF7FA8] hover:underline"
                   >
                     {d.projectName}
                   </Link>

@@ -58,6 +58,66 @@ def _apply_safe_migrations() -> None:
                 conn.execute(text("ALTER TABLE users ADD COLUMN full_name VARCHAR(255) DEFAULT '' NOT NULL"))
             if "avatar_url" not in cols:
                 conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500)"))
+            if "account_role" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN account_role VARCHAR(32)"))
+            if "onboarding_completed" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN onboarding_completed BOOLEAN DEFAULT FALSE NOT NULL"))
+            if "is_discoverable" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN is_discoverable BOOLEAN DEFAULT FALSE NOT NULL"))
+            if "profile_metadata" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN profile_metadata TEXT"))
+        if "projects" in inspector.get_table_names():
+            pcols = {c["name"] for c in inspector.get_columns("projects")}
+            if "category" not in pcols:
+                conn.execute(text("ALTER TABLE projects ADD COLUMN category VARCHAR(120)"))
+            if "expected_deliverables" not in pcols:
+                conn.execute(text("ALTER TABLE projects ADD COLUMN expected_deliverables TEXT"))
+            if "budget_range" not in pcols:
+                conn.execute(text("ALTER TABLE projects ADD COLUMN budget_range VARCHAR(120)"))
+            if "expected_timeline" not in pcols:
+                conn.execute(text("ALTER TABLE projects ADD COLUMN expected_timeline VARCHAR(120)"))
+            if "is_published" not in pcols:
+                conn.execute(text("ALTER TABLE projects ADD COLUMN is_published BOOLEAN DEFAULT FALSE NOT NULL"))
+        if "project_collaborators" in inspector.get_table_names():
+            ccols = {c["name"] for c in inspector.get_columns("project_collaborators")}
+            if "invitee_email" not in ccols:
+                conn.execute(text("ALTER TABLE project_collaborators ADD COLUMN invitee_email VARCHAR(255)"))
+            if "token_hash" not in ccols:
+                conn.execute(text("ALTER TABLE project_collaborators ADD COLUMN token_hash VARCHAR(64)"))
+            if "expires_at" not in ccols:
+                conn.execute(text("ALTER TABLE project_collaborators ADD COLUMN expires_at TIMESTAMP"))
+            if _is_sqlite:
+                info = conn.execute(text("PRAGMA table_info(project_collaborators)")).fetchall()
+                user_col = next((row for row in info if row[1] == "user_id"), None)
+                if user_col and user_col[3] == 1:
+                    conn.execute(
+                        text(
+                            "CREATE TABLE project_collaborators_new ("
+                            "id VARCHAR(36) PRIMARY KEY, "
+                            "project_id VARCHAR(36) NOT NULL REFERENCES projects(id) ON DELETE CASCADE, "
+                            "user_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE, "
+                            "invitee_email VARCHAR(255), "
+                            "token_hash VARCHAR(64) UNIQUE, "
+                            "expires_at TIMESTAMP, "
+                            "role VARCHAR(32) NOT NULL, "
+                            "status VARCHAR(32) NOT NULL, "
+                            "invited_by VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE, "
+                            "invited_at TIMESTAMP NOT NULL, "
+                            "accepted_at TIMESTAMP)"
+                        )
+                    )
+                    conn.execute(
+                        text(
+                            "INSERT INTO project_collaborators_new "
+                            "(id, project_id, user_id, invitee_email, token_hash, expires_at, role, status, invited_by, invited_at, accepted_at) "
+                            "SELECT id, project_id, user_id, invitee_email, token_hash, expires_at, role, status, invited_by, invited_at, accepted_at "
+                            "FROM project_collaborators"
+                        )
+                    )
+                    conn.execute(text("DROP TABLE project_collaborators"))
+                    conn.execute(text("ALTER TABLE project_collaborators_new RENAME TO project_collaborators"))
+            else:
+                conn.execute(text("ALTER TABLE project_collaborators ALTER COLUMN user_id DROP NOT NULL"))
             if "email_verified" not in cols:
                 conn.execute(text("ALTER TABLE users ADD COLUMN email_verified BOOLEAN DEFAULT FALSE NOT NULL"))
             if "google_sub" not in cols:

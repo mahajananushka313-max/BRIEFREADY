@@ -35,7 +35,7 @@ export function InteractiveCard({ children, className = '' }: InteractiveCardPro
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ transform: transform || undefined }}
-      className={`relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#191B24] transition-all duration-200 hover:border-[#A78BFA]/40 ${className}`}
+      className={`relative overflow-hidden rounded-xl border border-[#4B3041] bg-[#291923] transition-all duration-200 hover:border-[#E85D87]/40 ${className}`}
     >
       {glow.active && (
         <div

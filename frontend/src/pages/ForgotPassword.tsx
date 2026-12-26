@@ -24,15 +24,15 @@ export function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0D0E12] text-[#F4F1FA] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-white/[0.09] bg-[#13151C] p-7 shadow-2xl">
+    <div className="min-h-screen bg-[#170F15] text-[#FFF0F4] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-[#4B3041] bg-[#20131D] p-7 shadow-2xl">
         <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 text-[#A78BFA]">
+          <Link to="/" className="inline-flex items-center gap-2 text-[#E85D87]">
             <Sparkles className="h-5 w-5" />
-            <span className="font-display text-lg font-bold text-[#F4F1FA]">BriefReady</span>
+            <span className="font-display text-lg font-bold text-[#FFF0F4]">BriefReady</span>
           </Link>
           <h1 className="font-display text-2xl font-bold tracking-tight">Reset your password</h1>
-          <p className="text-xs text-[#A4A2AF]">
+          <p className="text-xs text-[#E0C9D2]">
             Enter your account email to request a password reset link.
           </p>
         </div>
@@ -46,7 +46,7 @@ export function ForgotPassword() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="reset-email" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="reset-email" className="block text-xs font-medium text-[#E0C9D2]">
                 Email
               </label>
               <input
@@ -55,20 +55,20 @@ export function ForgotPassword() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-white/[0.09] bg-[#0D0E12] px-3 py-2 text-sm text-[#F4F1FA] focus:border-[#8B5CF6] focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-sm text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="w-full rounded-lg bg-[#8B5CF6] py-2.5 text-sm font-medium text-white hover:bg-[#A78BFA] hover:text-[#0D0E12]"
+              className="w-full rounded-lg bg-[#E85D87] py-2.5 text-sm font-medium text-[#FFF0F4] hover:bg-[#E85D87] hover:text-[#170F15]"
             >
               Send Reset Link
             </button>
           </form>
         )}
 
-        <p className="text-center text-xs text-[#A4A2AF]">
-          <Link to="/login" className="text-[#A78BFA] hover:underline">
+        <p className="text-center text-xs text-[#E0C9D2]">
+          <Link to="/login" className="text-[#E85D87] hover:underline">
             Back to Login
           </Link>
         </p>

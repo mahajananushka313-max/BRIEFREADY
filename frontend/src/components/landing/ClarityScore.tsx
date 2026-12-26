@@ -36,11 +36,11 @@ export function ClarityScore() {
   }
 
   return (
-    <section className="border-b border-white/[0.09] bg-[#13151C] py-16 sm:py-24">
+    <section className="border-b border-[#4B3041] bg-[#20131D] py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-5 flex flex-col items-center rounded-2xl border border-white/[0.09] bg-[#191B24] p-8 text-center">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[#A78BFA] mb-4">
+          <div className="lg:col-span-5 flex flex-col items-center rounded-2xl border border-[#4B3041] bg-[#291923] p-8 text-center">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-[#E85D87] mb-4">
               Illustrative Project-Readiness Score
             </span>
 
@@ -59,7 +59,7 @@ export function ClarityScore() {
                   cy="64"
                   r={radius}
                   fill="none"
-                  stroke="#A78BFA"
+                  stroke="#E85D87"
                   strokeWidth="10"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -68,20 +68,20 @@ export function ClarityScore() {
                 />
               </svg>
               <div className="absolute flex flex-col items-center">
-                <span className="text-3xl font-semibold text-[#F4F1FA]">{score}</span>
-                <span className="text-[11px] text-[#A4A2AF]">/ 100</span>
+                <span className="text-3xl font-semibold text-[#FFF0F4]">{score}</span>
+                <span className="text-[11px] text-[#E0C9D2]">/ 100</span>
               </div>
             </div>
 
-            <p className="mt-5 text-xs text-[#A4A2AF] leading-relaxed">{lastChanged}</p>
+            <p className="mt-5 text-xs text-[#E0C9D2] leading-relaxed">{lastChanged}</p>
           </div>
 
           <div className="lg:col-span-7 space-y-5">
             <div className="space-y-2">
-              <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#F4F1FA] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#FFF0F4] sm:text-3xl">
                 Know exactly how clear your project really is.
               </h2>
-              <p className="text-sm text-[#A4A2AF]">
+              <p className="text-sm text-[#E0C9D2]">
                 Every confirmed decision—from budget to hosting—measurably reduces delivery risk.
               </p>
             </div>
@@ -97,17 +97,17 @@ export function ClarityScore() {
                     aria-pressed={checked}
                     className={`w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left text-xs transition-colors ${
                       checked
-                        ? 'border-[#A78BFA]/40 bg-[#A78BFA]/10 text-[#F4F1FA]'
-                        : 'border-white/[0.09] bg-[#191B24] text-[#A4A2AF] hover:border-white/20 hover:text-[#F4F1FA]'
+                        ? 'border-[#E85D87]/40 bg-[#E85D87]/10 text-[#FFF0F4]'
+                        : 'border-[#4B3041] bg-[#291923] text-[#E0C9D2] hover:border-[#4B3041] hover:text-[#FFF0F4]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 font-medium">
                       <CheckCircle2
-                        className={`h-4 w-4 ${checked ? 'text-[#A78BFA]' : 'text-slate-600'}`}
+                        className={`h-4 w-4 ${checked ? 'text-[#E85D87]' : 'text-[#C4AAB7]'}`}
                       />
                       {cond.label}
                     </span>
-                    <span className="font-mono text-[11px] text-[#A78BFA]">+{cond.points} pts</span>
+                    <span className="font-mono text-[11px] text-[#E85D87]">+{cond.points} pts</span>
                   </button>
                 );
               })}

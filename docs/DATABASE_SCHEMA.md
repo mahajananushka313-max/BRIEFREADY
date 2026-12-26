@@ -1,102 +1,23 @@
-# Database Schema
+# BriefReady Database Schema
 
-## Entity-Relationship Overview
+## Core Models & Relationships
 
-```text
-Project (1) ──< SourceDocument (N)
-Project (1) ──< AnalysisRun (N)
-Project (1) ──< Requirement (N)
-Project (1) ──< Clarification (N)
-Project (1) ──< Deliverable (N)
-Project (1) ──< Brief (N)
+- **User (`users`):** Stores authentication credentials, `role` (`USER` / `ADMIN`), `account_role` (`client` / `freelancer`), onboarding profile fields, `token_version`, and password-reset tokens.
+- **Project (`projects`):** Owned by `user_id` (`users.id`). Stores `name`, `description`, `category`, `expected_deliverables`, `budget_range`, `expected_timeline`, `status`, and `is_published`.
+- **SourceDocument (`source_documents`):** Belongs to `project_id`; stores `filename`, `content_type`, and `extracted_text`.
+- **AnalysisRun (`analysis_runs`):** Belongs to `project_id`; tracks `status` (`processing` / `completed` / `failed`), `mode`, `started_at`, `completed_at`, and `error_message`.
+- **Requirement (`requirements`):** Belongs to `project_id` and optionally `analysis_run_id`; stores `title`, `description`, `category`, `priority`, `status` (`confirmed` / `needs_clarification` / `missing`), `is_information_gap`, and `confidence_score`.
+- **Evidence (`evidence`):** Links `requirement_id` and `source_document_id` with `excerpt`, `start_offset`, `end_offset`, `verification_status`, `location_label`, and `verified_at`. Exposes `source_filename` via `source_document.filename`.
+- **Clarification (`clarifications`):** Belongs to `project_id` (and optionally `analysis_run_id`, `requirement_id`); tracks `question`, `answer`, `status` (`open` / `answered` / `resolved`), and `priority`.
+- **Deliverable (`deliverables`):** Belongs to `project_id`; tracks `title`, `description`, `due_phase`, and `status` (`planned` / `completed` / `approved`).
+- **Brief (`briefs`):** Versioned project briefs (`version`, `title`, `content_markdown`, `status`).
 
-AnalysisRun (1) ──< Requirement (N)
-AnalysisRun (1) ──< Clarification (N)
-AnalysisRun (1) ──< Deliverable (N)
+## Collaboration, Discovery & Portal Models
 
-Requirement (1) ──< Evidence (N)
-SourceDocument (1) ──< Evidence (N)
-Requirement (1) ──< Clarification (N) [optional]
-```
-
-## Entities, Foreign Keys, Indexes & Deletion Behavior
-
-### 1. `projects`
-- `id`: `String` (UUID PK)
-- `name`: `String(255)` (indexed, not null)
-- `description`: `Text`
-- `client_name`: `String(255)`
-- `status`: `String(50)` (default `"draft"`, indexed)
-- `created_at`, `updated_at`: `DateTime(timezone=True)`
-- **Cascades**: Deleting a `Project` cascades (`all, delete-orphan`, `ON DELETE CASCADE`) to `source_documents`, `analysis_runs`, `requirements`, `clarifications`, `deliverables`, and `briefs`.
-
-### 2. `source_documents`
-- `id`: `String` (UUID PK)
-- `project_id`: `String` FK -> `projects.id` (`ON DELETE CASCADE`, indexed, not null)
-- `filename`: `String(255)` (not null)
-- `mime_type`: `String(100)`
-- `file_size`: `Integer`
-- `checksum`: `String(64)` (indexed)
-- `source_reference`: `String(500)` (e.g., file path, URL, or `"pasted_text"`)
-- `extracted_text`: `Text` (not null)
-- `created_at`: `DateTime(timezone=True)`
-
-### 3. `analysis_runs`
-- `id`: `String` (UUID PK)
-- `project_id`: `String` FK -> `projects.id` (`ON DELETE CASCADE`, indexed, not null)
-- `version`: `Integer` (not null; unique constraint on `(project_id, version)`)
-- `status`: `String(50)` (`"pending"` | `"running"` | `"completed"` | `"failed"`, indexed)
-- `mode`: `String(20)` (`"demo"` | `"gemini"`)
-- `error_message`: `Text` (nullable)
-- `created_at`, `completed_at`: `DateTime(timezone=True)`
-
-### 4. `requirements`
-- `id`: `String` (UUID PK)
-- `project_id`: `String` FK -> `projects.id` (`ON DELETE CASCADE`, indexed, not null)
-- `analysis_run_id`: `String` FK -> `analysis_runs.id` (`ON DELETE SET NULL`, indexed, nullable)
-- `title`: `String(255)` (not null)
-- `description`: `Text`
-- `category`: `String(100)` (indexed)
-- `priority`: `String(50)` (`"low"` | `"medium"` | `"high"` | `"critical"`)
-- `status`: `String(50)` (`"proposed"` | `"confirmed"` | `"rejected"`)
-- `confidence_score`: `Float`
-
-### 5. `evidence`
-- `id`: `String` (UUID PK)
-- `project_id`: `String` FK -> `projects.id` (`ON DELETE CASCADE`, indexed, not null)
-- `requirement_id`: `String` FK -> `requirements.id` (`ON DELETE CASCADE`, indexed, not null)
-- `source_document_id`: `String` FK -> `source_documents.id` (`ON DELETE CASCADE`, indexed, not null)
-- `excerpt`: `Text` (not null — exact substring from `source_document.extracted_text`)
-- `start_offset`: `Integer` (not null, `>= 0`)
-- `end_offset`: `Integer` (not null, `> start_offset`)
-- `relevance_score`: `Float`
-
-### 6. `clarifications`
-- `id`: `String` (UUID PK)
-- `project_id`: `String` FK -> `projects.id` (`ON DELETE CASCADE`, indexed, not null)
-- `analysis_run_id`: `String` FK -> `analysis_runs.id` (`ON DELETE SET NULL`, indexed, nullable)
-- `requirement_id`: `String` FK -> `requirements.id` (`ON DELETE SET NULL`, indexed, nullable)
-- `question`: `Text` (not null)
-- `answer`: `Text` (nullable)
-- `status`: `String(50)` (`"open"` | `"answered"` | `"resolved"`, indexed)
-- `priority`: `String(50)` (`"low"` | `"medium"` | `"high"`)
-- `answered_at`: `DateTime(timezone=True)` (nullable)
-
-### 7. `deliverables`
-- `id`: `String` (UUID PK)
-- `project_id`: `String` FK -> `projects.id` (`ON DELETE CASCADE`, indexed, not null)
-- `analysis_run_id`: `String` FK -> `analysis_runs.id` (`ON DELETE SET NULL`, indexed, nullable)
-- `title`: `String(255)` (not null)
-- `description`: `Text`
-- `due_phase`: `String(100)`
-- `status`: `String(50)` (`"planned"` | `"in_progress"` | `"completed"`)
-
-### 8. `briefs`
-- `id`: `String` (UUID PK)
-- `project_id`: `String` FK -> `projects.id` (`ON DELETE CASCADE`, indexed, not null)
-- `analysis_run_id`: `String` FK -> `analysis_runs.id` (`ON DELETE SET NULL`, indexed, nullable)
-- `title`: `String(255)` (not null)
-- `content_markdown`: `Text` (not null)
-- `version`: `Integer` (not null, default `1`)
-- `status`: `String(50)` (`"draft"` | `"final"`)
-- `updated_at`: `DateTime(timezone=True)`
+- **ProjectCollaborator (`project_collaborators`):** Links `project_id` and `user_id` (or `invitee_email` with `token_hash` and `expires_at`), `role` (`client` / `freelancer`), `status` (`pending` / `accepted` / `declined` / `revoked`), and `invited_by`.
+- **ProjectApplication (`project_applications`):** Freelancer applications to published projects (`project_id`, `freelancer_id`, `cover_note`, `relevant_skills`, `status`).
+- **ClientShareSession (`client_share_sessions`):** External portal access (`project_id`, `token_hash`, `expires_at`, `revoked_at`, `last_accessed_at`).
+- **ApprovalRecord (`approval_records`):** Client brief approval decisions (`approved` / `changes_requested`) tied to `project_id`.
+- **ScopeIssue (`scope_issues`):** ScopeGuard findings (`issue_type`, `severity`, `title`, `status`, `related_requirement_id`).
+- **ProjectNotification (`project_notifications`):** User-scoped notifications (`user_id`, `project_id`, `event_key`, `event_type`, `title`, `is_read`) with `UniqueConstraint("user_id", "event_key", name="uq_notification_user_event_key")`.
+- **ChatConversation & ChatMessage:** User-scoped conversational AI history (`project_id` nullable for General vs. Project-Aware mode).

@@ -6,12 +6,12 @@ export function AmbientBackground() {
     >
       <div
         className="absolute -top-32 -left-24 h-96 w-96 rounded-full opacity-20 blur-3xl animate-float-slow"
-        style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.35), transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(255,127,168,0.22), transparent 70%)' }}
       />
       <div
-        className="absolute bottom-0 right-0 h-[28rem] w-[28rem] rounded-full opacity-15 blur-3xl animate-float-slow"
+        className="absolute bottom-0 right-0 h-[28rem] w-[28rem] rounded-full opacity-20 blur-3xl animate-float-slow"
         style={{
-          background: 'radial-gradient(circle, rgba(167,139,250,0.28), transparent 70%)',
+          background: 'radial-gradient(circle, rgba(198,162,255,0.18), transparent 70%)',
           animationDelay: '2s',
         }}
       />

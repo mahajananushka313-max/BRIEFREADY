@@ -1,5 +1,5 @@
 import { Loader2, MessageSquarePlus, Send, Sparkles, X } from 'lucide-react';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   type ChatConversation,
@@ -25,10 +25,28 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const activeProjectIdRef = useRef<string | null>(projectId ?? null);
 
   useEffect(() => {
-    chatService.listConversations().then(setConversations).catch(() => {});
-  }, []);
+    const targetProjectId = projectId ?? null;
+    activeProjectIdRef.current = targetProjectId;
+    setConversationId(null);
+    setMessages([]);
+    setError(null);
+
+    let cancelled = false;
+    chatService
+      .listConversations()
+      .then((all) => {
+        if (cancelled || activeProjectIdRef.current !== targetProjectId) return;
+        setConversations(all.filter((c) => (c.project_id ?? null) === targetProjectId));
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
 
   async function handleSelectConversation(id: string) {
     if (!id) {
@@ -36,12 +54,15 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
       setMessages([]);
       return;
     }
+    const targetProjectId = activeProjectIdRef.current;
     setError(null);
     try {
       const msgs = await chatService.getMessages(id);
+      if (activeProjectIdRef.current !== targetProjectId) return;
       setConversationId(id);
       setMessages(msgs);
     } catch (err) {
+      if (activeProjectIdRef.current !== targetProjectId) return;
       setError(err instanceof Error ? err.message : 'Failed to load conversation.');
     }
   }
@@ -49,15 +70,24 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
   async function sendMessage(text: string) {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
+    const targetProjectId = activeProjectIdRef.current;
     setSending(true);
     setError(null);
-    setInput('');
     try {
       const res = await chatService.send(trimmed, projectId, conversationId || undefined);
+      if (activeProjectIdRef.current !== targetProjectId) return;
       setConversationId(res.conversation_id);
       setMessages(res.messages);
-      chatService.listConversations().then(setConversations).catch(() => {});
+      setInput('');
+      chatService
+        .listConversations()
+        .then((all) => {
+          if (activeProjectIdRef.current !== targetProjectId) return;
+          setConversations(all.filter((c) => (c.project_id ?? null) === targetProjectId));
+        })
+        .catch(() => {});
     } catch (err) {
+      if (activeProjectIdRef.current !== targetProjectId) return;
       setError(err instanceof Error ? err.message : 'Failed to send message.');
     } finally {
       setSending(false);
@@ -73,17 +103,17 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
     <div
       role="dialog"
       aria-label="BriefReady AI Assistant"
-      className="fixed bottom-20 right-4 sm:right-6 z-50 flex h-[480px] w-[calc(100vw-2rem)] max-w-sm flex-col rounded-2xl border border-[#A78BFA]/30 bg-[#13151C]/95 backdrop-blur-md shadow-2xl overflow-hidden"
+      className="fixed bottom-20 right-4 sm:right-6 z-50 flex h-[480px] w-[calc(100vw-2rem)] max-w-sm flex-col rounded-2xl border border-[#E85D87]/30 bg-[#20131D]/95 backdrop-blur-md shadow-2xl overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.09] px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[#4B3041] px-4 py-3">
         <div className="flex items-center gap-2 min-w-0">
-          <Sparkles className="h-4 w-4 text-[#A78BFA] shrink-0" />
+          <Sparkles className="h-4 w-4 text-[#E85D87] shrink-0" />
           <div className="min-w-0">
-            <span className="font-display text-sm font-semibold text-[#F4F1FA] block leading-none">
+            <span className="font-display text-sm font-semibold text-[#FFF0F4] block leading-none">
               BriefReady AI
             </span>
-            <span className="text-[10px] text-[#A4A2AF]">
+            <span className="text-[10px] text-[#E0C9D2]">
               {projectId ? 'Project-Aware Mode' : 'General Assistant'}
             </span>
           </div>
@@ -98,7 +128,7 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
             }}
             title="New conversation"
             aria-label="New conversation"
-            className="rounded-lg p-1.5 text-[#A4A2AF] hover:bg-[#20222D] hover:text-[#F4F1FA]"
+            className="rounded-lg p-1.5 text-[#E0C9D2] hover:bg-[#20131D] hover:text-[#FFF0F4]"
           >
             <MessageSquarePlus className="h-4 w-4" />
           </button>
@@ -106,7 +136,7 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
             type="button"
             onClick={onClose}
             aria-label="Close assistant"
-            className="rounded-lg p-1.5 text-[#A4A2AF] hover:bg-[#20222D] hover:text-[#F4F1FA]"
+            className="rounded-lg p-1.5 text-[#E0C9D2] hover:bg-[#20131D] hover:text-[#FFF0F4]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -115,18 +145,18 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
 
       {/* History selector */}
       {conversations.length > 0 && (
-        <div className="border-b border-white/[0.07] bg-[#0D0E12]/60 px-3 py-1.5">
+        <div className="border-b border-white/[0.07] bg-[#170F15]/60 px-3 py-1.5">
           <select
             value={conversationId || ''}
             onChange={(e) => handleSelectConversation(e.target.value)}
             aria-label="Conversation history"
-            className="w-full rounded bg-transparent text-[11px] text-[#A4A2AF] focus:outline-none"
+            className="w-full rounded bg-transparent text-[11px] text-[#E0C9D2] focus:outline-none"
           >
-            <option value="" className="bg-[#13151C]">
+            <option value="" className="bg-[#20131D]">
               + Start new conversation
             </option>
             {conversations.map((c) => (
-              <option key={c.id} value={c.id} className="bg-[#13151C]">
+              <option key={c.id} value={c.id} className="bg-[#20131D]">
                 {c.title}
               </option>
             ))}
@@ -138,7 +168,7 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
       <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
         {messages.length === 0 ? (
           <div className="space-y-2.5 pt-2">
-            <p className="text-xs text-[#A4A2AF]">
+            <p className="text-xs text-[#E0C9D2]">
               Ask anything about {projectId ? 'this project' : 'your requirements or briefs'}:
             </p>
             {SUGGESTED_PROMPTS.map((p) => (
@@ -146,7 +176,7 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
                 key={p}
                 type="button"
                 onClick={() => sendMessage(p)}
-                className="w-full text-left rounded-lg border border-white/[0.08] bg-[#191B24] px-3 py-2 text-xs text-[#F4F1FA] hover:border-[#A78BFA]/40 hover:bg-[#20222D] transition-colors"
+                className="w-full text-left rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-2 text-xs text-[#FFF0F4] hover:border-[#E85D87]/40 hover:bg-[#20131D] transition-colors"
               >
                 {p}
               </button>
@@ -158,8 +188,8 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
               key={m.id}
               className={`rounded-xl px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap ${
                 m.role === 'user'
-                  ? 'ml-6 bg-[#8B5CF6] text-white'
-                  : 'mr-6 border border-white/[0.08] bg-[#191B24] text-[#F4F1FA]'
+                  ? 'ml-6 bg-[#E85D87] text-[#FFF0F4]'
+                  : 'mr-6 border border-[#4B3041] bg-[#291923] text-[#FFF0F4]'
               }`}
             >
               {m.content}
@@ -168,7 +198,7 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
         )}
 
         {sending && (
-          <div className="flex items-center gap-2 text-xs text-[#A78BFA]">
+          <div className="flex items-center gap-2 text-xs text-[#E85D87]">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Thinking...
           </div>
@@ -182,7 +212,7 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSubmit} className="border-t border-white/[0.09] p-3 flex gap-2">
+      <form onSubmit={handleSubmit} className="border-t border-[#4B3041] p-3 flex gap-2">
         <input
           type="text"
           value={input}
@@ -190,13 +220,13 @@ export function AssistantPanel({ onClose }: AssistantPanelProps) {
           placeholder="Ask BriefReady AI..."
           maxLength={4000}
           disabled={sending}
-          className="flex-1 rounded-lg border border-white/[0.09] bg-[#0D0E12] px-3 py-2 text-xs text-[#F4F1FA] placeholder-[#A4A2AF]/60 focus:border-[#8B5CF6] focus:outline-none"
+          className="flex-1 rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-xs text-[#FFF0F4] placeholder-[#E0C9D2]/60 focus:border-[#E85D87] focus:outline-none"
         />
         <button
           type="submit"
           disabled={sending || !input.trim()}
           aria-label="Send message"
-          className="rounded-lg bg-[#8B5CF6] px-3 py-2 text-white hover:bg-[#A78BFA] hover:text-[#0D0E12] disabled:opacity-50 transition-colors"
+          className="rounded-lg bg-[#E85D87] px-3 py-2 text-[#FFF0F4] hover:bg-[#E85D87] hover:text-[#170F15] disabled:opacity-50 transition-colors"
         >
           <Send className="h-3.5 w-3.5" />
         </button>

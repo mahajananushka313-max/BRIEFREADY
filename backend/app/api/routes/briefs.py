@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, status
+from typing import Literal
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.user import User
 from app.schemas.brief import BriefGenerateRequest, BriefRead, BriefUpdate
-from app.services import brief_service, project_service
+from app.services import brief_service, pdf_export_service, project_service
 
 router = APIRouter()
 
@@ -51,6 +52,23 @@ def update_brief(
     brief = brief_service.get_brief(db, brief_id)
     project_service.get_project(db, brief.project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
     return brief_service.update_brief(db, brief_id, payload)
+
+
+@router.get("/{brief_id}/export-pdf")
+def export_brief_pdf(
+    brief_id: str,
+    mode: Literal["full", "client", "internal"] = Query(default="full"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    brief = brief_service.get_brief(db, brief_id)
+    project_service.get_project(db, brief.project_id, user_id=current_user.id, is_admin=(current_user.role == "ADMIN"))
+    pdf_bytes, filename = pdf_export_service.generate_brief_pdf(db, brief_id, mode=mode)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.delete("/{brief_id}", status_code=status.HTTP_204_NO_CONTENT)

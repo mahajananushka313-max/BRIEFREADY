@@ -84,7 +84,7 @@ export function BriefEditor() {
     }
   }
 
-  if (loading) return <div className="text-sm text-slate-400">Loading brief editor...</div>;
+  if (loading) return <div className="text-sm text-[#E0C9D2]">Loading brief editor...</div>;
 
   return (
     <div className="space-y-5">
@@ -101,8 +101,8 @@ export function BriefEditor() {
 
       <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">Project Brief</h1>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <h1 className="text-xl font-semibold tracking-tight text-[#FFF0F4]">Project Brief</h1>
+          <p className="mt-0.5 text-xs text-[#E0C9D2]">
             Refine, finalize, and export your structured project brief to PDF.
           </p>
         </div>
@@ -111,7 +111,7 @@ export function BriefEditor() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#14171d] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-1.5 text-xs font-medium text-[#FFF0F4] hover:bg-[#20131D]"
             >
               <Download className="h-3.5 w-3.5" />
               Export PDF
@@ -120,7 +120,7 @@ export function BriefEditor() {
           <button
             type="button"
             onClick={handleGenerate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-violet-500"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D87] px-3.5 py-1.5 text-xs font-medium text-[#FFF0F4] hover:bg-[#FF7FA8]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             New Brief Version
@@ -139,20 +139,20 @@ export function BriefEditor() {
             <button
               type="button"
               onClick={handleGenerate}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-medium text-white hover:bg-violet-500"
+              className="rounded-lg bg-[#E85D87] px-4 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#FF7FA8]"
             >
               Generate Brief
             </button>
           }
         />
       ) : (
-        <div className="space-y-4 rounded-xl border border-slate-800/80 bg-[#14171d] p-5">
+        <div className="space-y-4 rounded-xl border border-[#4B3041]/80 bg-[#291923] p-5">
           <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-2 text-sm font-medium text-slate-100 focus:border-violet-500 focus:outline-none"
+              className="flex-1 rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-sm font-medium text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
             />
             <div className="flex items-center gap-2.5">
               <StatusBadge status={status} />
@@ -160,7 +160,7 @@ export function BriefEditor() {
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 aria-label="Brief status"
-                className="rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-2 text-xs text-slate-200"
+                className="rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-xs text-[#FFF0F4]"
               >
                 <option value="draft">Draft</option>
                 <option value="final">Final</option>
@@ -169,7 +169,7 @@ export function BriefEditor() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D87] px-3.5 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#FF7FA8] disabled:opacity-50"
               >
                 <Save className="h-3.5 w-3.5" />
                 {saving ? 'Saving...' : 'Save'}
@@ -181,11 +181,11 @@ export function BriefEditor() {
             rows={16}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            className="w-full rounded-lg border border-slate-800 bg-[#0f1115] p-4 font-mono text-xs leading-relaxed text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="w-full rounded-lg border border-[#4B3041] bg-[#170F15] p-4 font-mono text-xs leading-relaxed text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
           />
 
           {briefs.length > 1 && (
-            <div className="no-print text-xs text-slate-400">
+            <div className="no-print text-xs text-[#E0C9D2]">
               Versions available: {briefs.map((b) => `v${b.version}`).join(', ')}
             </div>
           )}

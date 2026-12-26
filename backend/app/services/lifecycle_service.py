@@ -127,6 +127,17 @@ def create_scope_change(
         related_entity_type="scope_change",
         related_entity_id=change.id,
     )
+    if has_approved_brief:
+        from app.services.notification_service import create_notification
+
+        create_notification(
+            db,
+            project_id=project_id,
+            event_type="reapproval_required",
+            title=f"Scope change requires reapproval: {payload.title}",
+            related_resource_id=change.id,
+            event_key=f"reapproval:{change.id}",
+        )
     db.commit()
     db.refresh(change)
     return change

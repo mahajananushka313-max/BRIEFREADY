@@ -153,7 +153,7 @@ export function Analysis() {
     )
   );
 
-  if (loading) return <div className="text-sm text-slate-400">Loading analysis...</div>;
+  if (loading) return <div className="text-sm text-[#E0C9D2]">Loading analysis...</div>;
 
   return (
     <div className="space-y-5">
@@ -169,7 +169,7 @@ export function Analysis() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <h1 className="text-xl font-semibold tracking-tight text-slate-100">Analysis Results</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-[#FFF0F4]">Analysis Results</h1>
         {latestRun && <StatusBadge status={latestRun.mode} />}
         {latestRun && <StatusBadge status={latestRun.status} />}
       </div>
@@ -177,16 +177,16 @@ export function Analysis() {
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">Confirmed</p>
+        <div className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-[#E0C9D2]">Confirmed</p>
           <p className="mt-1 text-xl font-semibold text-emerald-300">{confirmed.length}</p>
         </div>
-        <div className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">Needs Clarification</p>
+        <div className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-[#E0C9D2]">Needs Clarification</p>
           <p className="mt-1 text-xl font-semibold text-amber-300">{needsClarification.length}</p>
         </div>
-        <div className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">Information Gaps</p>
+        <div className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-[#E0C9D2]">Information Gaps</p>
           <p className="mt-1 text-xl font-semibold text-rose-300">{gaps.length}</p>
         </div>
       </div>
@@ -211,18 +211,18 @@ export function Analysis() {
                   }}
                   className={`w-full text-left rounded-xl border p-4 transition-colors ${
                     selectedReq?.id === req.id
-                      ? 'border-violet-500/50 bg-violet-500/5'
-                      : 'border-slate-800/80 bg-[#14171d] hover:border-slate-700'
+                      ? 'border-[#E85D87]/30 bg-[#382131]'
+                      : 'border-[#4B3041]/80 bg-[#291923] hover:border-[#4B3041]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-medium text-slate-100">{req.title}</h3>
+                    <h3 className="text-sm font-medium text-[#FFF0F4]">{req.title}</h3>
                     <StatusBadge status={req.status} />
                   </div>
                   {req.description && (
-                    <p className="mt-1 text-xs text-slate-400">{req.description}</p>
+                    <p className="mt-1 text-xs text-[#E0C9D2]">{req.description}</p>
                   )}
-                  <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
+                  <div className="mt-2 flex items-center gap-2 text-[11px] text-[#C4AAB7]">
                     <span className="capitalize">{req.category.replace(/_/g, ' ')}</span>
                     <span>•</span>
                     <span className="capitalize">{req.priority}</span>
@@ -238,14 +238,14 @@ export function Analysis() {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-[#14171d] p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-slate-100">Evidence Viewer</h2>
+          <div className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-[#FFF0F4]">Evidence Viewer</h2>
             {!selectedReq ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#E0C9D2]">
                 Select a requirement to inspect verified source evidence.
               </p>
             ) : evidence.length === 0 ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#E0C9D2]">
                 No verified source quotation linked to this item.
               </p>
             ) : (
@@ -255,15 +255,15 @@ export function Analysis() {
                   return (
                     <div
                       key={ev.id}
-                      className="space-y-2 rounded-lg border border-slate-800 bg-[#0f1115] p-3.5"
+                      className="space-y-2 rounded-lg border border-[#4B3041] bg-[#170F15] p-3.5"
                     >
-                      <div className="flex items-center justify-between text-xs text-slate-400">
+                      <div className="flex items-center justify-between text-xs text-[#E0C9D2]">
                         <span>{doc ? doc.filename : 'Source Document'}</span>
                         <span>
                           Offsets {ev.start_offset}–{ev.end_offset}
                         </span>
                       </div>
-                      <blockquote className="border-l-2 border-violet-500 pl-3 text-xs text-violet-200">
+                      <blockquote className="border-l-2 border-[#E85D87]/30 pl-3 text-xs text-[#FF7FA8]">
                         “{ev.excerpt}”
                       </blockquote>
                     </div>
@@ -288,16 +288,16 @@ export function Analysis() {
               {scopeAndRiskItems.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4 space-y-1.5"
+                  className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-violet-300">
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-[#FF7FA8]">
                       {item.category.replace(/_/g, ' ')}
                     </span>
                     <StatusBadge status={item.status} />
                   </div>
-                  <h3 className="text-sm font-medium text-slate-100">{item.title}</h3>
-                  {item.description && <p className="text-xs text-slate-400">{item.description}</p>}
+                  <h3 className="text-sm font-medium text-[#FFF0F4]">{item.title}</h3>
+                  {item.description && <p className="text-xs text-[#E0C9D2]">{item.description}</p>}
                 </div>
               ))}
             </div>
@@ -317,14 +317,14 @@ export function Analysis() {
             clarifications.map((c) => (
               <div
                 key={c.id}
-                className="rounded-xl border border-slate-800/80 bg-[#14171d] p-4 space-y-3"
+                className="rounded-xl border border-[#4B3041]/80 bg-[#291923] p-4 space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-medium text-slate-100">{c.question}</p>
+                  <p className="text-sm font-medium text-[#FFF0F4]">{c.question}</p>
                   <StatusBadge status={c.status} />
                 </div>
                 {c.answer ? (
-                  <p className="rounded-lg bg-[#0f1115] px-3 py-2 text-xs text-emerald-300">
+                  <p className="rounded-lg bg-[#170F15] px-3 py-2 text-xs text-emerald-300">
                     Answer: {c.answer}
                   </p>
                 ) : (
@@ -334,12 +334,12 @@ export function Analysis() {
                       value={answers[c.id] || ''}
                       onChange={(e) => setAnswers((prev) => ({ ...prev, [c.id]: e.target.value }))}
                       placeholder="Enter stakeholder answer..."
-                      className="flex-1 rounded-lg border border-slate-800 bg-[#0f1115] px-3 py-1.5 text-xs text-slate-200 focus:border-violet-500 focus:outline-none"
+                      className="flex-1 rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-1.5 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleAnswerClarification(c.id)}
-                      className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-500"
+                      className="rounded-lg bg-[#E85D87] px-3 py-1.5 text-xs font-medium text-[#FFF0F4] hover:bg-[#FF7FA8]"
                     >
                       Save Answer
                     </button>
@@ -359,12 +359,12 @@ export function Analysis() {
               value={newDeliverable}
               onChange={(e) => setNewDeliverable(e.target.value)}
               placeholder="Add a deliverable..."
-              className="flex-1 rounded-lg border border-slate-800 bg-[#14171d] px-3 py-2 text-xs text-slate-200 focus:border-violet-500 focus:outline-none"
+              className="flex-1 rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-2 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
             />
             <button
               type="button"
               onClick={handleAddDeliverable}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-violet-500"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D87] px-3.5 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#FF7FA8]"
             >
               <Plus className="h-3.5 w-3.5" />
               Add
@@ -382,7 +382,7 @@ export function Analysis() {
               {deliverables.map((d) => (
                 <div
                   key={d.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-[#14171d] px-4 py-3"
+                  className="flex items-center justify-between rounded-xl border border-[#4B3041]/80 bg-[#291923] px-4 py-3"
                 >
                   <label className="flex items-center gap-3 cursor-pointer">
                     <input
@@ -393,7 +393,7 @@ export function Analysis() {
                     />
                     <span
                       className={`text-sm ${
-                        d.status === 'completed' ? 'line-through text-slate-500' : 'text-slate-100'
+                        d.status === 'completed' ? 'line-through text-[#C4AAB7]' : 'text-[#FFF0F4]'
                       }`}
                     >
                       {d.title}
@@ -405,7 +405,7 @@ export function Analysis() {
                       type="button"
                       onClick={() => handleDeleteDeliverable(d.id)}
                       aria-label={`Delete ${d.title}`}
-                      className="rounded p-1 text-slate-400 hover:text-rose-300"
+                      className="rounded p-1 text-[#E0C9D2] hover:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

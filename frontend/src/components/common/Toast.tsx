@@ -41,19 +41,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 ? 'border-emerald-500/30 bg-[#141b18] text-emerald-200'
                 : t.type === 'error'
                   ? 'border-rose-500/30 bg-[#1d1417] text-rose-200'
-                  : 'border-violet-500/30 bg-[#171620] text-violet-200'
+                  : 'border-[#E85D87]/30 bg-[#171620] text-[#FF7FA8]'
             }`}
           >
             <div className="flex items-center gap-2">
               {t.type === 'success' && <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />}
               {t.type === 'error' && <XCircle className="h-4 w-4 text-rose-400 shrink-0" />}
-              {t.type === 'info' && <Info className="h-4 w-4 text-violet-400 shrink-0" />}
+              {t.type === 'info' && <Info className="h-4 w-4 text-[#E85D87] shrink-0" />}
               <span>{t.message}</span>
             </div>
             <button
               type="button"
               onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
-              className="text-slate-400 hover:text-slate-200"
+              className="text-[#E0C9D2] hover:text-[#FFF0F4]"
               aria-label="Close notification"
             >
               <X className="h-3.5 w-3.5" />

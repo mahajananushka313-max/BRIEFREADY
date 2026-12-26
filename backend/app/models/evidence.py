@@ -33,3 +33,7 @@ class Evidence(Base):
 
     requirement = relationship("Requirement", back_populates="evidence_items")
     source_document = relationship("SourceDocument", back_populates="evidence_items")
+
+    @property
+    def source_filename(self) -> str | None:
+        return self.source_document.filename if self.source_document else None

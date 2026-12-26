@@ -100,16 +100,16 @@ export function Projects() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#F4F1FA]">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#FFF0F4]">
             Projects
           </h1>
-          <p className="mt-0.5 text-xs text-[#A4A2AF]">
+          <p className="mt-0.5 text-xs text-[#E0C9D2]">
             Manage client workspaces, source documents, and generated briefs.
           </p>
         </div>
         <Link
           to="/projects/new"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#8B5CF6] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#A78BFA] hover:text-[#0D0E12] transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D87] px-3.5 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#E85D87] hover:text-[#170F15] transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           New Project
@@ -120,13 +120,13 @@ export function Projects() {
 
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#A4A2AF]" />
+          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#E0C9D2]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by project or client name..."
-            className="w-full rounded-lg border border-white/[0.09] bg-[#191B24] py-2 pl-9 pr-3 text-xs text-[#F4F1FA] placeholder-[#A4A2AF]/60 focus:border-[#8B5CF6] focus:outline-none"
+            className="w-full rounded-lg border border-[#4B3041] bg-[#291923] py-2 pl-9 pr-3 text-xs text-[#FFF0F4] placeholder-[#E0C9D2]/60 focus:border-[#E85D87] focus:outline-none"
           />
         </div>
 
@@ -135,7 +135,7 @@ export function Projects() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
-            className="rounded-lg border border-white/[0.09] bg-[#191B24] px-3 py-2 text-xs text-[#F4F1FA] focus:border-[#8B5CF6] focus:outline-none"
+            className="rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-2 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
           >
             <option value="all">All statuses</option>
             <option value="draft">Draft</option>
@@ -147,20 +147,20 @@ export function Projects() {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortBy)}
             aria-label="Sort projects"
-            className="rounded-lg border border-white/[0.09] bg-[#191B24] px-3 py-2 text-xs text-[#F4F1FA] focus:border-[#8B5CF6] focus:outline-none"
+            className="rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-2 text-xs text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
           >
             <option value="updated_desc">Recently updated</option>
             <option value="created_desc">Newest created</option>
             <option value="name_asc">Name (A–Z)</option>
           </select>
 
-          <div className="inline-flex rounded-lg border border-white/[0.09] bg-[#191B24] p-0.5">
+          <div className="inline-flex rounded-lg border border-[#4B3041] bg-[#291923] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               aria-label="Grid view"
               className={`rounded-md p-1.5 ${
-                viewMode === 'grid' ? 'bg-[#20222D] text-[#A78BFA]' : 'text-[#A4A2AF]'
+                viewMode === 'grid' ? 'bg-[#20131D] text-[#E85D87]' : 'text-[#E0C9D2]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -170,7 +170,7 @@ export function Projects() {
               onClick={() => setViewMode('list')}
               aria-label="List view"
               className={`rounded-md p-1.5 ${
-                viewMode === 'list' ? 'bg-[#20222D] text-[#A78BFA]' : 'text-[#A4A2AF]'
+                viewMode === 'list' ? 'bg-[#20131D] text-[#E85D87]' : 'text-[#E0C9D2]'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -202,19 +202,19 @@ export function Projects() {
                         type="text"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full rounded border border-white/20 bg-[#0D0E12] px-2 py-1 text-xs text-[#F4F1FA]"
+                        className="w-full rounded border border-[#4B3041] bg-[#170F15] px-2 py-1 text-xs text-[#FFF0F4]"
                       />
                       <button
                         type="button"
                         onClick={() => handleRename(project.id)}
-                        className="text-[11px] text-[#A78BFA]"
+                        className="text-[11px] text-[#E85D87]"
                       >
                         Save
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="text-[11px] text-[#A4A2AF]"
+                        className="text-[11px] text-[#E0C9D2]"
                       >
                         Cancel
                       </button>
@@ -222,14 +222,14 @@ export function Projects() {
                   ) : (
                     <Link
                       to={`/projects/${project.id}`}
-                      className="font-display text-sm font-semibold text-[#F4F1FA] hover:text-[#A78BFA] truncate"
+                      className="font-display text-sm font-semibold text-[#FFF0F4] hover:text-[#E85D87] truncate"
                     >
                       {project.name}
                     </Link>
                   )}
                   <StatusBadge status={project.status} />
                 </div>
-                <p className="text-xs text-[#A4A2AF] truncate">
+                <p className="text-xs text-[#E0C9D2] truncate">
                   {project.client_name || 'No client specified'}
                 </p>
               </div>
@@ -237,7 +237,7 @@ export function Projects() {
               <div className="flex items-center justify-between pt-2 border-t border-white/[0.07]">
                 <Link
                   to={`/projects/${project.id}`}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A78BFA] hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#E85D87] hover:underline"
                 >
                   Open Workspace <ArrowUpRight className="h-3 w-3" />
                 </Link>
@@ -249,7 +249,7 @@ export function Projects() {
                       setEditName(project.name);
                     }}
                     aria-label={`Rename ${project.name}`}
-                    className="rounded p-1.5 text-[#A4A2AF] hover:bg-[#20222D] hover:text-[#F4F1FA]"
+                    className="rounded p-1.5 text-[#E0C9D2] hover:bg-[#20131D] hover:text-[#FFF0F4]"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -257,7 +257,7 @@ export function Projects() {
                     type="button"
                     onClick={() => setDeleteTarget(project)}
                     aria-label={`Delete ${project.name}`}
-                    className="rounded p-1.5 text-[#A4A2AF] hover:bg-rose-500/10 hover:text-rose-300"
+                    className="rounded p-1.5 text-[#E0C9D2] hover:bg-rose-500/10 hover:text-rose-300"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -267,9 +267,9 @@ export function Projects() {
           ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-white/[0.09] bg-[#191B24]">
+        <div className="overflow-hidden rounded-xl border border-[#4B3041] bg-[#291923]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-white/[0.09] bg-[#13151C] uppercase text-[#A4A2AF]">
+            <thead className="border-b border-[#4B3041] bg-[#20131D] uppercase text-[#E0C9D2]">
               <tr>
                 <th className="px-4 py-3 font-medium">Project</th>
                 <th className="px-4 py-3 font-medium">Client</th>
@@ -279,7 +279,7 @@ export function Projects() {
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               {filtered.map((project) => (
-                <tr key={project.id} className="hover:bg-[#20222D]/60">
+                <tr key={project.id} className="hover:bg-[#20131D]/60">
                   <td className="px-4 py-3">
                     {editingId === project.id ? (
                       <div className="flex items-center gap-2">
@@ -287,19 +287,19 @@ export function Projects() {
                           type="text"
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
-                          className="rounded border border-white/20 bg-[#0D0E12] px-2 py-1 text-xs text-[#F4F1FA]"
+                          className="rounded border border-[#4B3041] bg-[#170F15] px-2 py-1 text-xs text-[#FFF0F4]"
                         />
                         <button
                           type="button"
                           onClick={() => handleRename(project.id)}
-                          className="text-xs text-[#A78BFA]"
+                          className="text-xs text-[#E85D87]"
                         >
                           Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="text-xs text-[#A4A2AF]"
+                          className="text-xs text-[#E0C9D2]"
                         >
                           Cancel
                         </button>
@@ -307,13 +307,13 @@ export function Projects() {
                     ) : (
                       <Link
                         to={`/projects/${project.id}`}
-                        className="font-medium text-[#F4F1FA] hover:text-[#A78BFA]"
+                        className="font-medium text-[#FFF0F4] hover:text-[#E85D87]"
                       >
                         {project.name}
                       </Link>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-[#A4A2AF]">{project.client_name || '—'}</td>
+                  <td className="px-4 py-3 text-[#E0C9D2]">{project.client_name || '—'}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={project.status} />
                   </td>
@@ -326,7 +326,7 @@ export function Projects() {
                           setEditName(project.name);
                         }}
                         aria-label={`Rename ${project.name}`}
-                        className="rounded p-1.5 text-[#A4A2AF] hover:bg-[#20222D] hover:text-[#F4F1FA]"
+                        className="rounded p-1.5 text-[#E0C9D2] hover:bg-[#20131D] hover:text-[#FFF0F4]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -334,7 +334,7 @@ export function Projects() {
                         type="button"
                         onClick={() => setDeleteTarget(project)}
                         aria-label={`Delete ${project.name}`}
-                        className="rounded p-1.5 text-[#A4A2AF] hover:bg-rose-500/10 hover:text-rose-300"
+                        className="rounded p-1.5 text-[#E0C9D2] hover:bg-rose-500/10 hover:text-rose-300"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

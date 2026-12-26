@@ -141,6 +141,9 @@ def create_analysis_run(
 
         run.status = "completed"
         run.completed_at = datetime.now(timezone.utc)
+        from app.services.scope_service import analyze_project_scope
+
+        analyze_project_scope(db, payload.project_id)
         db.commit()
         db.refresh(run)
         return run

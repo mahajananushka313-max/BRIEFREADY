@@ -1,7 +1,7 @@
-import { Sparkles } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
+import { BrandLogo } from '../components/common/BrandLogo';
 import { ErrorBanner } from '../components/common/ErrorBanner';
 import { useAuth } from '../context/AuthContext';
 
@@ -29,22 +29,19 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0D0E12] text-[#F4F1FA] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-white/[0.09] bg-[#13151C] p-7 shadow-2xl">
+    <div className="min-h-screen bg-[#170F15] text-[#FFF0F4] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-[#4B3041] bg-[#20131D] p-7 shadow-2xl">
         <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 text-[#A78BFA]">
-            <Sparkles className="h-5 w-5" />
-            <span className="font-display text-lg font-bold text-[#F4F1FA]">BriefReady</span>
-          </Link>
+          <BrandLogo variant="full" size="md" to="/" />
           <h1 className="font-display text-2xl font-bold tracking-tight">Welcome back</h1>
-          <p className="text-xs text-[#A4A2AF]">Sign in to access your personal workspace.</p>
+          <p className="text-xs text-[#E0C9D2]">Sign in to access your personal workspace.</p>
         </div>
 
         {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="login-email" className="block text-xs font-medium text-[#E0C9D2]">
               Email
             </label>
             <input
@@ -53,12 +50,12 @@ export function Login() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-white/[0.09] bg-[#0D0E12] px-3 py-2 text-sm text-[#F4F1FA] focus:border-[#8B5CF6] focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-sm text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="login-password" className="block text-xs font-medium text-[#E0C9D2]">
               Password
             </label>
             <input
@@ -67,21 +64,21 @@ export function Login() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-white/[0.09] bg-[#0D0E12] px-3 py-2 text-sm text-[#F4F1FA] focus:border-[#8B5CF6] focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[#4B3041] bg-[#170F15] px-3 py-2 text-sm text-[#FFF0F4] focus:border-[#E85D87] focus:outline-none"
             />
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <label className="flex items-center gap-2 text-[#A4A2AF] cursor-pointer">
+            <label className="flex items-center gap-2 text-[#E0C9D2] cursor-pointer">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="accent-[#8B5CF6]"
+                className="accent-[#E85D87]"
               />
               Remember me
             </label>
-            <Link to="/forgot-password" className="text-[#A78BFA] hover:underline">
+            <Link to="/forgot-password" className="text-[#E85D87] hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -89,23 +86,23 @@ export function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[#8B5CF6] py-2.5 text-sm font-medium text-white hover:bg-[#A78BFA] hover:text-[#0D0E12] disabled:opacity-50 transition-colors"
+            className="w-full rounded-lg bg-[#E85D87] py-2.5 text-sm font-medium text-[#FFF0F4] hover:bg-[#E85D87] hover:text-[#170F15] disabled:opacity-50 transition-colors"
           >
             {loading ? 'Signing in...' : 'Login'}
           </button>
         </form>
 
         <div className="relative flex items-center py-1">
-          <div className="flex-grow border-t border-white/[0.09]" />
-          <span className="mx-3 text-[11px] text-[#A4A2AF]">or</span>
-          <div className="flex-grow border-t border-white/[0.09]" />
+          <div className="flex-grow border-t border-[#4B3041]" />
+          <span className="mx-3 text-[11px] text-[#E0C9D2]">or</span>
+          <div className="flex-grow border-t border-[#4B3041]" />
         </div>
 
         <GoogleSignInButton onError={setError} />
 
-        <p className="text-center text-xs text-[#A4A2AF]">
+        <p className="text-center text-xs text-[#E0C9D2]">
           Don’t have an account?{' '}
-          <Link to="/signup" className="text-[#A78BFA] hover:underline">
+          <Link to="/signup" className="text-[#E85D87] hover:underline">
             Sign Up
           </Link>
         </p>
