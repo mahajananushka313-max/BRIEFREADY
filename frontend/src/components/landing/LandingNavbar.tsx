@@ -54,6 +54,7 @@ export function LandingNavbar() {
             onClick={() => setOpen((v) => !v)}
             className="inline-flex sm:hidden items-center justify-center rounded-md border border-[#4B3041] p-1.5 text-[#E0C9D2] hover:text-[#FFF0F4] transition-colors"
             aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

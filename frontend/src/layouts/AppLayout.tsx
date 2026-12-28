@@ -92,13 +92,13 @@ export function AppLayout({ children }: AppLayoutProps) {
   const pageTitle = getPageTitle(location.pathname);
 
   return (
-    <div className="app-shell relative min-h-screen flex flex-col md:flex-row bg-[#170F15] text-[#FFF0F4]">
+    <div className="app-shell relative min-h-screen flex flex-col lg:flex-row bg-[#170F15] text-[#FFF0F4]">
       {/* Mobile backdrop */}
       {mobileOpen && (
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60 md:hidden"
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
         />
       )}
 
@@ -107,8 +107,8 @@ export function AppLayout({ children }: AppLayoutProps) {
         aria-label="Workspace navigation"
         className={`${
           mobileOpen ? 'fixed inset-y-0 left-0 z-50 flex w-64' : 'hidden'
-        } md:flex ${
-          collapsed ? 'md:w-16' : 'md:w-60'
+        } lg:flex ${
+          collapsed ? 'lg:w-16' : 'lg:w-60'
         } shrink-0 flex-col justify-between border-r border-[#4B3041] bg-[#20131D] px-3 py-4 transition-all duration-200`}
       >
         <div>
@@ -124,7 +124,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="md:hidden rounded-lg p-1 text-[#E0C9D2] hover:text-[#FFF0F4]"
+              className="lg:hidden rounded-lg p-1 text-[#E0C9D2] hover:text-[#FFF0F4]"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -133,7 +133,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <button
               type="button"
               onClick={() => setCollapsed((c) => !c)}
-              className="hidden md:inline-flex rounded-md p-1.5 text-[#E0C9D2] hover:bg-[#382131] hover:text-[#FFF0F4] focus:outline-none focus:ring-2 focus:ring-[#E85D87] transition-colors"
+              className="hidden lg:inline-flex rounded-md p-1.5 text-[#E0C9D2] hover:bg-[#382131] hover:text-[#FFF0F4] focus:outline-none focus:ring-2 focus:ring-[#E85D87] transition-colors"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -242,7 +242,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden rounded-lg border border-[#4B3041] p-1.5 text-[#E0C9D2] hover:text-[#FFF0F4]"
+              className="lg:hidden rounded-lg border border-[#4B3041] p-1.5 text-[#E0C9D2] hover:text-[#FFF0F4]"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
@@ -287,7 +287,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </div>
         </header>
 
-        <main className="relative z-10 flex-1 px-4 py-6 pb-20 sm:px-8 sm:pt-6 sm:pb-20">
+        <main className="relative z-10 flex-1 px-4 py-6 pb-24 sm:px-8 sm:pt-6 sm:pb-24">
           {isDemoSession && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E85D87]/40 bg-[#291923] px-4 py-2 text-xs text-[#FFF0F4]">
               <span>
