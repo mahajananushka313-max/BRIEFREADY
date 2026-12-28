@@ -297,9 +297,9 @@ export function AppLayout({ children }: AppLayoutProps) {
               </span>
               <button
                 type="button"
-                onClick={async () => {
-                  await logout();
-                  navigate('/');
+                onClick={() => {
+                  navigate('/', { replace: true });
+                  void logout();
                 }}
                 className="rounded-lg border border-[#4B3041] bg-[#20131D] px-2.5 py-1 text-[11px] font-medium text-[#E0C9D2] hover:text-[#FFF0F4]"
               >
