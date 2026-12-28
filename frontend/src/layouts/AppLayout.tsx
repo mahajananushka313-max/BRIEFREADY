@@ -20,7 +20,6 @@ import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { NotificationBell } from '../components/layout/NotificationBell';
 import { BrandLogo } from '../components/common/BrandLogo';
-import { AmbientBackground } from '../components/workspace/AmbientBackground';
 import { FloatingAssistant } from '../components/workspace/FloatingAssistant';
 import { QuickActionDock } from '../components/workspace/QuickActionDock';
 import { useAuth } from '../context/AuthContext';
@@ -93,14 +92,13 @@ export function AppLayout({ children }: AppLayoutProps) {
   const pageTitle = getPageTitle(location.pathname);
 
   return (
-    <div className="app-shell relative min-h-screen flex flex-col md:flex-row">
-      <AmbientBackground />
+    <div className="app-shell relative min-h-screen flex flex-col md:flex-row bg-[#170F15] text-[#FFF0F4]">
       {/* Mobile backdrop */}
       {mobileOpen && (
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-40 bg-black/60 md:hidden"
         />
       )}
 
@@ -135,7 +133,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <button
               type="button"
               onClick={() => setCollapsed((c) => !c)}
-              className="hidden md:inline-flex rounded-lg p-1.5 text-[#E0C9D2] hover:bg-[#20131D] hover:text-[#FFF0F4] focus:outline-none focus:ring-2 focus:ring-[#E85D87]"
+              className="hidden md:inline-flex rounded-md p-1.5 text-[#E0C9D2] hover:bg-[#382131] hover:text-[#FFF0F4] focus:outline-none focus:ring-2 focus:ring-[#E85D87] transition-colors"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -164,10 +162,10 @@ export function AppLayout({ children }: AppLayoutProps) {
                 className={({ isActive }) =>
                   `flex items-center ${
                     collapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5'
-                  } rounded-lg py-2 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#E85D87] ${
+                  } rounded-md py-2 text-[13px] font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#E85D87] ${
                     isActive
-                      ? 'bg-[#E85D87]/15 text-[#FFF0F4] border border-[#E85D87]/30'
-                      : 'text-[#E0C9D2] hover:bg-[#20131D] hover:text-[#FFF0F4]'
+                      ? 'bg-[#291923] text-[#FFF0F4] border border-[#E85D87]/40'
+                      : 'text-[#E0C9D2] hover:bg-[#382131] hover:text-[#FFF0F4]'
                   }`
                 }
               >
@@ -239,7 +237,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#4B3041] bg-[#20131D]/95 backdrop-blur px-4 py-3 sm:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#4B3041] bg-[#20131D] px-4 py-3 sm:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -270,7 +268,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             <Link
               to="/projects/new"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D87] px-3 py-1.5 text-xs font-medium text-[#FFF0F4] hover:bg-[#E85D87] hover:text-[#170F15] transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#E85D87] px-3 py-1.5 text-[13px] font-semibold text-[#170F15] hover:bg-[#FF7FA8] transition-colors shrink-0"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">New Project</span>
