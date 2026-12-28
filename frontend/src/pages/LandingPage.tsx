@@ -1,12 +1,9 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { BriefPreview } from '../components/landing/BriefPreview';
-import { ClarityScore } from '../components/landing/ClarityScore';
+import { HeroProductPreview } from '../components/landing/HeroProductPreview';
 import { HeroSection } from '../components/landing/HeroSection';
-import { InteractiveDemo } from '../components/landing/InteractiveDemo';
 import { LandingNavbar } from '../components/landing/LandingNavbar';
-import { MissingInformationChallenge } from '../components/landing/MissingInformationChallenge';
-import { RequirementSorter } from '../components/landing/RequirementSorter';
+import { PromisesSection } from '../components/landing/PromisesSection';
 import { WorkflowTimeline } from '../components/landing/WorkflowTimeline';
 
 export function LandingPage() {
@@ -15,12 +12,9 @@ export function LandingPage() {
       <LandingNavbar />
       <main>
         <HeroSection />
-        <InteractiveDemo />
-        <RequirementSorter />
-        <ClarityScore />
-        <BriefPreview />
+        <HeroProductPreview />
+        <PromisesSection />
         <WorkflowTimeline />
-        <MissingInformationChallenge />
 
         {/* Final CTA */}
         <section className="bg-[#20131D] py-20">
