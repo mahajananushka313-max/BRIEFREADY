@@ -57,6 +57,10 @@ def analyze_project_scope(db: Session, project_id: str) -> list[ScopeIssue]:
             db.delete(issue)
     db.flush()
 
+    if not requirements and not deliverables and not clarifications:
+        db.commit()
+        return []
+
     detected: list[ScopeIssue] = []
 
     def add_issue(
@@ -291,17 +295,31 @@ def calculate_readiness(db: Session, project_id: str) -> ReadinessAssessmentResp
     blockers: list[str] = []
     actions: list[str] = []
 
-    # 1. Requirement Completeness (25 pts)
     if total_reqs == 0:
-        comp_score = 0.0
-        deductions.append("No requirements extracted yet (-25 pts)")
-        blockers.append("No requirements defined")
-        actions.append("Upload a source document and run AI analysis")
-    else:
-        comp_score = round(25.0 * (confirmed_reqs / total_reqs), 1)
-        if missing_reqs > 0:
-            deductions.append(f"{missing_reqs} missing requirement(s) / information gap(s)")
-            actions.append("Resolve missing requirements via client clarifications")
+        return ReadinessAssessmentResponse(
+            project_id=project_id,
+            score=0,
+            category="Not Ready",
+            criteria=[],
+            deductions=["No requirements extracted yet (-25 pts)"],
+            blockers=["No requirements defined"],
+            recommended_actions=["Upload a source document and run AI analysis"],
+            metrics={
+                "total_requirements": 0,
+                "confirmed_requirements": 0,
+                "missing_requirements": 0,
+                "ambiguous_requirements": 0,
+                "verified_evidence": 0,
+                "open_clarifications": open_clarifs,
+                "open_conflicts": open_conflicts,
+            },
+        )
+
+    # 1. Requirement Completeness (25 pts)
+    comp_score = round(25.0 * (confirmed_reqs / total_reqs), 1)
+    if missing_reqs > 0:
+        deductions.append(f"{missing_reqs} missing requirement(s) / information gap(s)")
+        actions.append("Resolve missing requirements via client clarifications")
 
     # 2. Requirement Clarity (15 pts)
     if total_reqs == 0:
