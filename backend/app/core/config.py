@@ -1,4 +1,5 @@
 from pathlib import Path
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,6 +40,17 @@ class Settings(BaseSettings):
     GOOGLE_REDIRECT_URI: str = "http://localhost:5173/login"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    @model_validator(mode="after")
+    def validate_production_settings(self) -> "Settings":
+        if self.APP_ENV.strip().lower() == "production":
+            if not self.SECRET_KEY or not self.SECRET_KEY.strip() or self.SECRET_KEY == "change-me-in-production":
+                raise ValueError(
+                    "SECRET_KEY must be configured with a non-default value when APP_ENV=production."
+                )
+            if self.DEBUG:
+                raise ValueError("DEBUG must be False when APP_ENV=production.")
+        return self
 
 
 settings = Settings()

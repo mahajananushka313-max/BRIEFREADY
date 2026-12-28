@@ -1,58 +1,98 @@
-import { useEffect, useRef, useState } from 'react';
-import { WORKFLOW_TIMELINE_STEPS } from '../../data/landingDemoData';
+import { ChevronRight } from 'lucide-react';
+
+const WORKFLOW_STEPS = [
+  {
+    num: 1,
+    title: 'Collect',
+    desc: 'Gather conversations, documents, voice notes, and project context.',
+  },
+  {
+    num: 2,
+    title: 'Untangle',
+    desc: 'Separate confirmed requirements from unclear assumptions and missing information.',
+  },
+  {
+    num: 3,
+    title: 'Trace',
+    desc: 'Connect requirements to their original source evidence using EvidenceTrace.',
+  },
+  {
+    num: 4,
+    title: 'Focus',
+    desc: 'Identify scope gaps and readiness issues using ScopeGuard and ReadyCheck.',
+  },
+  {
+    num: 5,
+    title: 'Share',
+    desc: 'Turn the structured brief into something clients and freelancers can review and agree on.',
+  },
+];
 
 export function WorkflowTimeline() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section
       id="workflow"
-      ref={sectionRef}
-      className="border-b border-[#4B3041] bg-[#20131D] py-16 sm:py-24"
+      className="flex w-full flex-col items-center border-t border-[#4B3041] bg-[#170F15] px-12 py-24 max-sm:px-4 max-sm:py-14"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 space-y-10">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E85D87]">
-            Workflow
-          </p>
-          <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#FFF0F4] sm:text-3xl">
-            Five steps. One clear direction.
+      <div className="flex w-full max-w-[1200px] items-start gap-16 max-md:flex-col max-md:gap-10">
+        {/* Left column */}
+        <div className="flex w-80 flex-none flex-col items-start gap-4 max-md:w-full">
+          <span className="font-landing-body text-[12px] font-semibold uppercase tracking-[0.14em] text-[#E85D87]">
+            WORKFLOW
+          </span>
+          <h2 className="w-full font-display text-[44px] font-semibold leading-[50px] tracking-[-0.02em] text-[#FFF0F4] max-sm:text-[30px] max-sm:leading-[34px]">
+            From scattered notes to a brief in five steps
           </h2>
+          <p className="w-full font-landing-body text-[16px] leading-[24px] text-[#E0C9D2]">
+            Bring your conversations and project documents together, clarify
+            what&apos;s missing, and build a brief everyone can work from.
+          </p>
+          <a
+            href="#features"
+            className="inline-flex items-center gap-1 pt-2 font-landing-body text-[15px] font-medium text-[#E85D87] hover:text-[#FF7FA8] transition-colors"
+          >
+            See how it works
+            <ChevronRight className="h-4 w-4" />
+          </a>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
-          {WORKFLOW_TIMELINE_STEPS.map((step, idx) => (
-            <div
-              key={step.num}
-              style={{ transitionDelay: `${idx * 90}ms` }}
-              className={`rounded-xl border p-5 space-y-2 transition-all duration-500 ${
-                visible
-                  ? 'opacity-100 translate-y-0 border-[#4B3041] bg-[#291923] hover:border-[#E85D87]/40'
-                  : 'opacity-80 translate-y-2 border-white/[0.05] bg-[#291923]'
-              }`}
-            >
-              <span className="font-mono text-xs font-semibold text-[#E85D87]">{step.num}</span>
-              <h3 className="text-xs font-semibold tracking-wider text-[#FFF0F4]">{step.title}</h3>
-              <p className="text-xs text-[#E0C9D2] leading-relaxed">{step.desc}</p>
-            </div>
-          ))}
+        {/* Right column: vertical numbered timeline */}
+        <div className="flex w-full grow basis-0 flex-col items-start">
+          {WORKFLOW_STEPS.map((step, idx) => {
+            const isFirst = idx === 0;
+            const isLast = idx === WORKFLOW_STEPS.length - 1;
+            return (
+              <div key={step.num} className="flex w-full items-stretch gap-6">
+                <div className="flex flex-col items-center self-stretch">
+                  <div
+                    className={`flex h-10 w-10 flex-none items-center justify-center rounded-full ${
+                      isFirst
+                        ? 'bg-[#E85D87] text-[#170F15]'
+                        : 'border border-[#E85D87] bg-[#170F15] text-[#E85D87]'
+                    }`}
+                  >
+                    <span className="font-display text-[16px] font-bold leading-[20px]">
+                      {step.num}
+                    </span>
+                  </div>
+                  {!isLast && <div className="min-h-[24px] w-px grow bg-[#4B3041]" />}
+                </div>
+
+                <div
+                  className={`flex grow basis-0 flex-col items-start gap-2 pt-2 ${
+                    isLast ? '' : 'pb-10'
+                  }`}
+                >
+                  <h3 className="w-full font-display text-[22px] font-semibold leading-[28px] text-[#FFF0F4]">
+                    {step.title}
+                  </h3>
+                  <p className="w-full font-landing-body text-[16px] leading-[24px] text-[#E0C9D2]">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

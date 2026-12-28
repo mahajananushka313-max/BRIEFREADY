@@ -1,12 +1,8 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { BriefPreview } from '../components/landing/BriefPreview';
-import { ClarityScore } from '../components/landing/ClarityScore';
+import { HeroProductPreview } from '../components/landing/HeroProductPreview';
 import { HeroSection } from '../components/landing/HeroSection';
-import { InteractiveDemo } from '../components/landing/InteractiveDemo';
 import { LandingNavbar } from '../components/landing/LandingNavbar';
-import { MissingInformationChallenge } from '../components/landing/MissingInformationChallenge';
-import { RequirementSorter } from '../components/landing/RequirementSorter';
+import { PromisesSection } from '../components/landing/PromisesSection';
 import { WorkflowTimeline } from '../components/landing/WorkflowTimeline';
 
 export function LandingPage() {
@@ -15,47 +11,59 @@ export function LandingPage() {
       <LandingNavbar />
       <main>
         <HeroSection />
-        <InteractiveDemo />
-        <RequirementSorter />
-        <ClarityScore />
-        <BriefPreview />
+        <HeroProductPreview />
+        <PromisesSection />
         <WorkflowTimeline />
-        <MissingInformationChallenge />
 
         {/* Final CTA */}
-        <section className="bg-[#20131D] py-20">
-          <div className="mx-auto max-w-3xl px-5 text-center sm:px-8 space-y-5">
-            <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#FFF0F4] sm:text-4xl">
-              From scattered conversations to structured clarity.
+        <section className="flex w-full flex-col items-center border-t border-[#4B3041] bg-[#20131D] px-12 py-20 max-sm:px-4 max-sm:py-12">
+          <div className="flex w-full max-w-[1200px] items-center justify-between gap-8 max-md:flex-col max-md:items-start">
+            <h2 className="max-w-[640px] font-display text-[40px] font-semibold leading-[46px] tracking-[-0.02em] text-[#FFF0F4] max-sm:text-[28px] max-sm:leading-[32px]">
+              Bring the mess. Leave with a plan your team agrees on.
             </h2>
-            <p className="text-sm text-[#E0C9D2]">
-              Open the BriefReady workspace to create a project, upload source documents, and
-              generate your first evidence-backed project brief.
-            </p>
-            <div className="pt-2">
+            <div className="flex items-center gap-3 max-sm:w-full max-sm:flex-col">
+              <Link
+                to="/projects"
+                className="inline-flex items-center justify-center rounded-md bg-[#E85D87] px-5 py-3 font-landing-body text-[15px] font-semibold text-[#170F15] hover:bg-[#FF7FA8] transition-colors max-sm:w-full"
+              >
+                Explore BriefReady
+              </Link>
               <Link
                 to="/dashboard"
-                className="font-display inline-flex items-center gap-2 rounded-lg bg-[#E85D87] px-6 py-3 text-sm font-semibold tracking-tight text-[#FFF0F4] hover:bg-[#E85D87] hover:text-[#170F15] transition-colors"
+                className="inline-flex items-center justify-center rounded-md border border-[#4B3041] bg-[#20131D] px-5 py-3 font-landing-body text-[15px] font-semibold text-[#FFF0F4] hover:bg-[#291923] transition-colors max-sm:w-full"
               >
                 Open Workspace
-                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[#4B3041] bg-[#170F15] py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-[#E0C9D2] sm:flex-row sm:px-8">
-          <span>BriefReady — AI-Powered Requirement Intelligence</span>
-          <div className="flex items-center gap-5">
-            <Link to="/dashboard" className="hover:text-[#FFF0F4]">
-              Dashboard
+      <footer className="flex w-full flex-col items-center border-t border-[#4B3041] bg-[#170F15] px-12 py-10 max-sm:px-4">
+        <div className="flex w-full max-w-[1200px] items-center justify-between gap-6 max-md:flex-col max-md:items-start">
+          <div className="flex items-center gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-1">
+            <span className="font-display text-[18px] font-bold leading-[22px] text-[#FFF0F4]">
+              BriefReady
+            </span>
+            <span className="font-landing-body text-[13px] text-[#C4AAB7]">
+              © 2026 BriefReady, Inc.
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 font-landing-body text-[14px] text-[#E0C9D2]">
+            <a href="#workflow" className="hover:text-[#FFF0F4] transition-colors">
+              How It Works
+            </a>
+            <a href="#features" className="hover:text-[#FFF0F4] transition-colors">
+              Features
+            </a>
+            <Link to="/dashboard" className="hover:text-[#FFF0F4] transition-colors">
+              Workspace
             </Link>
-            <Link to="/projects" className="hover:text-[#FFF0F4]">
+            <Link to="/projects" className="hover:text-[#FFF0F4] transition-colors">
               Projects
             </Link>
-            <Link to="/projects/new" className="hover:text-[#FFF0F4]">
+            <Link to="/projects/new" className="hover:text-[#FFF0F4] transition-colors">
               New Project
             </Link>
           </div>

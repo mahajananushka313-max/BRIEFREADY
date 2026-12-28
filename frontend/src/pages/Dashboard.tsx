@@ -2,11 +2,10 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  FileText,
   FolderKanban,
   HelpCircle,
   Plus,
-  Sparkles,
+  Search,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -98,7 +97,6 @@ export function Dashboard() {
 
   const displayName = user?.full_name?.trim() || user?.email?.split('@')[0] || 'there';
   const activeCount = projects.filter((p) => p.status === 'active').length;
-  const completedCount = projects.filter((p) => p.status === 'completed').length;
   const pendingClarifications = clarifications.filter((c) => c.status === 'open').length;
   const completedDeliverables = deliverables.filter((d) => d.status === 'completed').length;
   const deliverablePct =
@@ -156,40 +154,40 @@ export function Dashboard() {
   });
 
   return (
-    <div className="space-y-6">
-      <header className="relative overflow-hidden rounded-2xl border border-[#4B3041] bg-[#20131D] p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#E85D87]/15 blur-3xl" />
-        <div className="relative space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#E85D87]">
-            <Sparkles className="h-3.5 w-3.5" />
-            Welcome back, {displayName}
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#FFF0F4]">
-            Let&apos;s turn conversations into clarity.
+    <div className="space-y-8">
+      {/* Section A: Editorial Welcome Header */}
+      <header className="flex flex-col gap-4 border-b border-[#4B3041] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="font-landing-body text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E85D87]">
+            Freelancer Workspace
+          </p>
+          <h1 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.02em] text-[#FFF0F4] max-sm:text-[26px] max-sm:leading-[32px]">
+            Welcome back, {displayName}.
           </h1>
-          <p className="text-xs text-[#E0C9D2]">
-            Your projects, decisions and possibilities — all in one place.
+          <p className="font-landing-body text-[14px] text-[#E0C9D2]">
+            Here&apos;s where your projects, invitations, and requirements stand today.
           </p>
         </div>
-        <div className="relative flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Link
             to="/projects"
-            className="rounded-lg border border-[#4B3041] bg-[#291923] px-3.5 py-2 text-xs font-medium text-[#FFF0F4] hover:bg-[#20131D] transition-colors"
+            className="rounded-md border border-[#4B3041] bg-[#20131D] px-3.5 py-2 font-landing-body text-[13px] font-medium text-[#FFF0F4] hover:bg-[#382131] transition-colors"
           >
             All Projects
           </Link>
           <Link
             to="/projects/new"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D87] px-4 py-2 text-xs font-semibold text-[#20131D] shadow-lg shadow-[#E85D87]/20 hover:bg-[#FF7FA8] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#E85D87] px-4 py-2 font-landing-body text-[13px] font-semibold text-[#170F15] hover:bg-[#FF7FA8] transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
-            Create Project
+            New Project
           </Link>
         </div>
       </header>
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
+      {/* Section B: At-a-Glance Summary */}
       {loading ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -197,125 +195,202 @@ export function Dashboard() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <div className="rounded-xl border border-[#4B3041] bg-[#291923] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#E0C9D2]">
-              Total Projects
+        <section
+          aria-label="Workspace summary"
+          className="grid grid-cols-2 divide-y divide-[#4B3041] rounded-xl border border-[#4B3041] bg-[#20131D] sm:grid-cols-5 sm:divide-x sm:divide-y-0"
+        >
+          <div className="px-5 py-4">
+            <p className="font-landing-body text-[11px] font-medium uppercase tracking-wider text-[#C4AAB7]">
+              Active Projects
             </p>
-            <p className="font-display mt-1.5 text-2xl font-bold text-[#FFF0F4]">
-              {projects.length}
-            </p>
-          </div>
-          <div className="rounded-xl border border-[#4B3041] bg-[#291923] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#E0C9D2]">
-              Active
-            </p>
-            <p className="font-display mt-1.5 text-2xl font-bold text-[#E85D87]">{activeCount}</p>
-          </div>
-          <div className="rounded-xl border border-[#4B3041] bg-[#291923] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#E0C9D2]">
-              Completed
-            </p>
-            <p className="font-display mt-1.5 text-2xl font-bold text-emerald-300">
-              {completedCount}
+            <p className="font-display mt-1 text-[26px] font-bold text-[#E85D87]">
+              {activeCount}
             </p>
           </div>
-          <div className="rounded-xl border border-[#4B3041] bg-[#291923] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#E0C9D2]">
-              Pending Clarifications
+          <div className="px-5 py-4">
+            <p className="font-landing-body text-[11px] font-medium uppercase tracking-wider text-[#C4AAB7]">
+              Pending Invites
             </p>
-            <p className="font-display mt-1.5 text-2xl font-bold text-amber-300">
+            <p className="font-display mt-1 text-[26px] font-bold text-[#FFF0F4]">
+              {pendingInvitations.length}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="font-landing-body text-[11px] font-medium uppercase tracking-wider text-[#C4AAB7]">
+              Applications
+            </p>
+            <p className="font-display mt-1 text-[26px] font-bold text-[#FFF0F4]">
+              {myApplications.length}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="font-landing-body text-[11px] font-medium uppercase tracking-wider text-[#C4AAB7]">
+              Open Clarifications
+            </p>
+            <p className="font-display mt-1 text-[26px] font-bold text-amber-300">
               {pendingClarifications}
             </p>
           </div>
-          <div className="col-span-2 lg:col-span-1 rounded-xl border border-[#4B3041] bg-[#291923] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#E0C9D2]">
+          <div className="col-span-2 px-5 py-4 sm:col-span-1">
+            <p className="font-landing-body text-[11px] font-medium uppercase tracking-wider text-[#C4AAB7]">
               Deliverables Done
             </p>
-            <p className="font-display mt-1.5 text-2xl font-bold text-[#FFF0F4]">
+            <p className="font-display mt-1 text-[26px] font-bold text-emerald-300">
               {deliverablePct}%
             </p>
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="lg:col-span-2 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-semibold text-[#FFF0F4]">Recent Projects</h2>
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#E85D87] hover:underline"
-            >
-              View all <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+      {/* Section C: Active Projects (Primary Focus) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-[18px] font-semibold text-[#FFF0F4]">
+            Active Projects
+          </h2>
+          <Link
+            to="/projects"
+            className="inline-flex items-center gap-1 font-landing-body text-[13px] font-medium text-[#E85D87] hover:text-[#FF7FA8] transition-colors"
+          >
+            View all <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
 
-          {!loading && projects.length === 0 ? (
-            <EmptyState
-              icon={<FolderKanban className="h-5 w-5" />}
-              title="No projects yet"
-              description="Create your first project, paste client notes or upload a document, and run requirement extraction."
-              action={
-                <Link
-                  to="/projects/new"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#E85D87] px-3.5 py-2 text-xs font-semibold text-[#20131D] hover:bg-[#FF7FA8] transition-colors"
+        {!loading && projects.length === 0 ? (
+          <EmptyState
+            icon={<FolderKanban className="h-5 w-5" />}
+            title="No projects yet"
+            description="Create your first project, paste client notes or upload a document, and run requirement extraction."
+            action={
+              <Link
+                to="/projects/new"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#E85D87] px-3.5 py-2 text-xs font-semibold text-[#170F15] hover:bg-[#FF7FA8] transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Create First Project
+              </Link>
+            }
+          />
+        ) : (
+          <div className="divide-y divide-[#4B3041] overflow-hidden rounded-xl border border-[#4B3041] bg-[#20131D]">
+            {projects.slice(0, 6).map((project) => {
+              const st = statuses[project.id];
+              const projDelivs = deliverables.filter((d) => d.project_id === project.id);
+              const doneDelivs = projDelivs.filter((d) => d.status === 'completed').length;
+              const progress =
+                projDelivs.length > 0 ? Math.round((doneDelivs / projDelivs.length) * 100) : 0;
+
+              return (
+                <div
+                  key={project.id}
+                  className="flex flex-col gap-3 px-5 py-4 hover:bg-[#291923] transition-colors sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Create First Project
-                </Link>
-              }
-            />
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {projects.slice(0, 4).map((project) => {
-                const st = statuses[project.id];
-                const projDelivs = deliverables.filter((d) => d.project_id === project.id);
-                const doneDelivs = projDelivs.filter((d) => d.status === 'completed').length;
-                const progress =
-                  projDelivs.length > 0 ? Math.round((doneDelivs / projDelivs.length) * 100) : 0;
-
-                return (
-                  <Link
-                    key={project.id}
-                    to={`/projects/${project.id}`}
-                    className="group rounded-xl border border-[#4B3041] bg-[#291923] p-4 hover:border-[#E85D87]/40 hover:bg-[#20131D] transition-all"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="truncate text-sm font-semibold text-[#FFF0F4] group-hover:text-[#E85D87]">
-                          {project.name}
-                        </h3>
-                        <p className="mt-0.5 truncate text-xs text-[#E0C9D2]">
-                          {project.client_name || 'No client specified'}
-                        </p>
-                      </div>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Link
+                        to={`/projects/${project.id}`}
+                        className="font-display text-[15px] font-semibold text-[#FFF0F4] hover:text-[#E85D87] transition-colors truncate"
+                      >
+                        {project.name}
+                      </Link>
                       <StatusBadge status={project.status} />
                     </div>
-                    <div className="mt-3 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-[#E0C9D2]">
-                        <span>Analysis: {st ? st.status : 'idle'}</span>
-                        <span>{progress}% deliverables</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#170F15]">
-                        <div
-                          className="h-full rounded-full bg-[#E85D87] transition-all"
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
+                    <p className="font-landing-body text-[13px] text-[#C4AAB7] truncate">
+                      {project.client_name || 'No client specified'} · Analysis:{' '}
+                      <span className="text-[#E0C9D2]">{st ? st.status : 'idle'}</span> ·{' '}
+                      {progress}% deliverables
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <Link
+                      to={`/projects/${project.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#4B3041] bg-[#291923] px-3 py-1.5 font-landing-body text-[12px] font-medium text-[#FFF0F4] hover:bg-[#382131] transition-colors"
+                    >
+                      Open Workspace
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Section D: Attention Required & Portfolio Intelligence */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="lg:col-span-2 space-y-4">
+          <h2 className="font-display text-[18px] font-semibold text-[#FFF0F4]">
+            Attention Required
+          </h2>
+
+          {/* Pending Collaboration Invitations */}
+          <div className="rounded-xl border border-[#4B3041] bg-[#20131D] p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-[14px] font-semibold text-[#FFF0F4]">
+                Pending Collaboration Invitations
+              </h3>
+              <span className="font-landing-body text-[12px] text-[#C4AAB7]">
+                {pendingInvitations.length} pending
+              </span>
             </div>
-          )}
+
+            {pendingInvitations.length === 0 ? (
+              <p className="font-landing-body text-[13px] text-[#C4AAB7]">
+                No pending collaboration invitations right now.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#4B3041]">
+                {pendingInvitations.map((inv) => (
+                  <div
+                    key={inv.id}
+                    className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-landing-body text-[14px] font-medium text-[#FFF0F4] truncate">
+                        Project Invitation
+                      </p>
+                      <p className="font-landing-body text-[12px] text-[#C4AAB7]">
+                        Invited as {inv.role}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleInvitationAction(inv.id, 'accept')}
+                        className="rounded-md bg-[#E85D87] px-3 py-1.5 font-landing-body text-[12px] font-semibold text-[#170F15] hover:bg-[#FF7FA8] transition-colors"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleInvitationAction(inv.id, 'decline')}
+                        className="rounded-md border border-[#4B3041] bg-[#291923] px-3 py-1.5 font-landing-body text-[12px] font-medium text-[#E0C9D2] hover:bg-[#382131] transition-colors"
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <PortfolioHealthSection />
+          <PortfolioRiskSection />
         </section>
 
-        <section className="space-y-3">
-          <h2 className="font-display text-sm font-semibold text-[#FFF0F4]">Recent Activity</h2>
-          <div className="rounded-xl border border-[#4B3041] bg-[#291923] p-4 space-y-3">
+        {/* Recent Activity & Quick Links */}
+        <section className="space-y-4">
+          <h2 className="font-display text-[18px] font-semibold text-[#FFF0F4]">
+            Recent Activity
+          </h2>
+          <div className="rounded-xl border border-[#4B3041] bg-[#20131D] p-5 space-y-3">
             {projects.length === 0 ? (
-              <p className="text-xs text-[#E0C9D2]">No recent activity yet.</p>
+              <p className="font-landing-body text-[13px] text-[#C4AAB7]">
+                No recent activity yet.
+              </p>
             ) : (
               projects.slice(0, 5).map((p) => {
                 const st = statuses[p.id];
@@ -329,11 +404,11 @@ export function Dashboard() {
                     <div className="min-w-0">
                       <Link
                         to={`/projects/${p.id}`}
-                        className="font-medium text-[#FFF0F4] hover:text-[#E85D87] truncate block"
+                        className="font-landing-body text-[13px] font-medium text-[#FFF0F4] hover:text-[#E85D87] truncate block"
                       >
                         {p.name}
                       </Link>
-                      <span className="text-[11px] text-[#E0C9D2]">
+                      <span className="font-landing-body text-[11px] text-[#C4AAB7]">
                         {st?.version ? `Analysis v${st.version} (${st.status})` : 'Workspace created'}
                       </span>
                     </div>
@@ -342,114 +417,126 @@ export function Dashboard() {
               })
             )}
 
-            <div className="pt-2 border-t border-[#4B3041] grid grid-cols-2 gap-2">
+            <div className="pt-3 border-t border-[#4B3041] grid grid-cols-2 gap-2">
               <Link
                 to="/clarifications"
-                className="flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-[#20131D] px-2.5 py-2 text-[11px] text-[#FFF0F4] hover:border-[#E85D87]/40"
+                className="flex items-center gap-1.5 rounded-md border border-[#4B3041] bg-[#291923] px-2.5 py-2 font-landing-body text-[12px] text-[#FFF0F4] hover:bg-[#382131] transition-colors"
               >
                 <HelpCircle className="h-3.5 w-3.5 text-amber-300" />
                 Clarifications
               </Link>
               <Link
-                to="/briefs"
-                className="flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-[#20131D] px-2.5 py-2 text-[11px] text-[#FFF0F4] hover:border-[#E85D87]/40"
+                to="/deliverables"
+                className="flex items-center gap-1.5 rounded-md border border-[#4B3041] bg-[#291923] px-2.5 py-2 font-landing-body text-[12px] text-[#FFF0F4] hover:bg-[#382131] transition-colors"
               >
-                <FileText className="h-3.5 w-3.5 text-[#E85D87]" />
-                Brief Library
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                Deliverables
               </Link>
             </div>
           </div>
         </section>
       </div>
 
-      <PortfolioHealthSection />
-
-      <PortfolioRiskSection />
-
-      {/* Discover Projects */}
-      <section className="rounded-2xl border border-[#4B3041] bg-[#291923] p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      {/* Section E: Project Discovery (Secondary) */}
+      <section className="space-y-4 border-t border-[#4B3041] pt-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#FFF0F4]">
-              Discover Projects
+            <h2 className="font-display text-[18px] font-semibold text-[#FFF0F4]">
+              Project Discovery
             </h2>
-            <p className="text-xs text-[#C4AAB7]">
-              Browse published client projects and apply to collaborate.
+            <p className="font-landing-body text-[13px] text-[#C4AAB7]">
+              Explore published client briefs and submit collaboration applications.
             </p>
           </div>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search published projects..."
-            className="w-full sm:w-64 rounded-lg border border-[#4B3041] bg-[#24151F] px-3 py-1.5 text-xs text-[#FFF0F4] placeholder-[#AD91A0] focus:border-[#FF7FA8] focus:outline-none"
-          />
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#C4AAB7]" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter published projects..."
+              aria-label="Filter published projects"
+              className="w-full rounded-md border border-[#4B3041] bg-[#20131D] py-2 pl-8 pr-3 font-landing-body text-[13px] text-[#FFF0F4] placeholder-[#C4AAB7]/60 focus:border-[#E85D87] focus:outline-none"
+            />
+          </div>
         </div>
 
         {filteredDiscovery.length === 0 ? (
-          <p className="text-xs text-[#C4AAB7]">No published client projects match your search.</p>
+          <p className="font-landing-body text-[13px] text-[#C4AAB7]">
+            No published projects match your filter.
+          </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filteredDiscovery.map((p) => {
-              const existingApp = myApplications.find(
-                (a) => a.project_id === p.id && a.status !== 'withdrawn'
-              );
-              const isApplying = applyingProjectId === p.id;
+          <div className="divide-y divide-[#4B3041] rounded-xl border border-[#4B3041] bg-[#20131D]">
+            {filteredDiscovery.map((proj) => {
+              const existingApp = myApplications.find((a) => a.project_id === proj.id);
+              const isApplying = applyingProjectId === proj.id;
+
               return (
-                <div
-                  key={p.id}
-                  className="rounded-xl border border-[#4B3041] bg-[#20131D] p-4 space-y-2.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="font-display text-sm font-semibold text-[#FFF0F4] truncate">
-                        {p.name}
-                      </div>
-                      {p.category && (
-                        <span className="text-[10px] uppercase tracking-wider text-[#FF7FA8]">
-                          {p.category}
-                        </span>
+                <div key={proj.id} className="p-5 space-y-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="font-display text-[15px] font-semibold text-[#FFF0F4]">
+                        {proj.name}
+                      </h3>
+                      <p className="font-landing-body text-[13px] text-[#E0C9D2] line-clamp-2">
+                        {proj.description || 'No project description provided.'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {existingApp ? (
+                        <div className="flex items-center gap-2">
+                          <StatusBadge status={existingApp.status} />
+                          {existingApp.status === 'pending' && (
+                            <button
+                              type="button"
+                              onClick={() => handleWithdraw(existingApp.id)}
+                              className="rounded-md border border-[#4B3041] bg-[#291923] px-3 py-1.5 font-landing-body text-[12px] text-[#E0C9D2] hover:bg-[#382131]"
+                            >
+                              Withdraw
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setApplyingProjectId(isApplying ? null : proj.id)
+                          }
+                          className="rounded-md bg-[#E85D87] px-3.5 py-1.5 font-landing-body text-[12px] font-semibold text-[#170F15] hover:bg-[#FF7FA8] transition-colors"
+                        >
+                          {isApplying ? 'Cancel' : 'Apply'}
+                        </button>
                       )}
                     </div>
-                    {existingApp ? (
-                      <StatusBadge status={existingApp.status} />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setApplyingProjectId(isApplying ? null : p.id)}
-                        className="rounded-lg bg-[#E85D87] px-3 py-1 text-[11px] font-semibold text-[#20131D] hover:bg-[#FF7FA8] shrink-0"
-                      >
-                        {isApplying ? 'Cancel' : 'Apply'}
-                      </button>
-                    )}
                   </div>
-                  {p.description && (
-                    <p className="text-xs text-[#E0C9D2] line-clamp-2">{p.description}</p>
-                  )}
+
                   {isApplying && (
-                    <div className="space-y-2 pt-2 border-t border-[#4B3041]">
+                    <div className="mt-3 space-y-3 rounded-lg border border-[#4B3041] bg-[#170F15] p-4">
                       <textarea
-                        rows={2}
                         value={coverNote}
                         onChange={(e) => setCoverNote(e.target.value)}
-                        placeholder="Short introduction and how you can help..."
-                        className="w-full rounded-lg border border-[#4B3041] bg-[#24151F] px-3 py-1.5 text-xs text-[#FFF0F4] placeholder-[#AD91A0] focus:border-[#FF7FA8] focus:outline-none"
+                        rows={3}
+                        placeholder="Short cover note explaining your relevant experience..."
+                        className="w-full rounded-md border border-[#4B3041] bg-[#20131D] px-3 py-2 font-landing-body text-[13px] text-[#FFF0F4] placeholder-[#C4AAB7]/60 focus:border-[#E85D87] focus:outline-none"
                       />
                       <input
                         type="text"
                         value={relevantSkills}
                         onChange={(e) => setRelevantSkills(e.target.value)}
-                        placeholder="Relevant skills (optional)"
-                        className="w-full rounded-lg border border-[#4B3041] bg-[#24151F] px-3 py-1.5 text-xs text-[#FFF0F4] placeholder-[#AD91A0] focus:border-[#FF7FA8] focus:outline-none"
+                        placeholder="Relevant skills (comma-separated)"
+                        className="w-full rounded-md border border-[#4B3041] bg-[#20131D] px-3 py-2 font-landing-body text-[13px] text-[#FFF0F4] placeholder-[#C4AAB7]/60 focus:border-[#E85D87] focus:outline-none"
                       />
-                      <button
-                        type="button"
-                        disabled={!coverNote.trim() || submittingApp}
-                        onClick={() => handleApply(p.id)}
-                        className="rounded-lg bg-[#E85D87] px-3.5 py-1.5 text-[11px] font-semibold text-[#20131D] hover:bg-[#FF7FA8] disabled:opacity-50"
-                      >
-                        {submittingApp ? 'Submitting...' : 'Submit Application'}
-                      </button>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          disabled={submittingApp || !coverNote.trim()}
+                          onClick={() => handleApply(proj.id)}
+                          className="rounded-md bg-[#E85D87] px-4 py-1.5 font-landing-body text-[12px] font-semibold text-[#170F15] hover:bg-[#FF7FA8] disabled:opacity-50 transition-colors"
+                        >
+                          {submittingApp ? 'Submitting...' : 'Submit Application'}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -458,81 +545,6 @@ export function Dashboard() {
           </div>
         )}
       </section>
-
-      {/* My Applications */}
-      {myApplications.length > 0 && (
-        <section className="rounded-2xl border border-[#4B3041] bg-[#291923] p-5 space-y-3">
-          <h2 className="font-display text-sm font-semibold text-[#FFF0F4]">My Applications</h2>
-          <div className="space-y-2">
-            {myApplications.map((a) => (
-              <div
-                key={a.id}
-                className="rounded-xl border border-[#4B3041] bg-[#20131D] px-4 py-3 flex items-center justify-between gap-3 text-xs"
-              >
-                <div className="min-w-0">
-                  <div className="font-medium text-[#FFF0F4] truncate">
-                    {a.project_name || a.project_id}
-                  </div>
-                  <div className="text-[11px] text-[#C4AAB7] truncate">{a.cover_note}</div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <StatusBadge status={a.status} />
-                  {(a.status === 'pending' || a.status === 'shortlisted') && (
-                    <button
-                      type="button"
-                      onClick={() => handleWithdraw(a.id)}
-                      className="text-[#FF7185] hover:underline text-[11px]"
-                    >
-                      Withdraw
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {pendingInvitations.length > 0 && (
-        <section className="rounded-2xl border border-[#4B3041] bg-[#291923] p-5 space-y-3">
-          <h2 className="font-display text-sm font-semibold text-[#FFF0F4]">
-            Pending Project Invitations
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {pendingInvitations.map((inv) => (
-              <div
-                key={inv.id}
-                className="rounded-xl border border-[#4B3041] bg-[#20131D] p-3.5 flex items-center justify-between gap-3 text-xs"
-              >
-                <div className="min-w-0">
-                  <div className="font-medium text-[#FFF0F4] truncate">
-                    Project Invitation ({inv.role})
-                  </div>
-                  <div className="text-[11px] text-[#C4AAB7]">
-                    Invited {new Date(inv.invited_at).toLocaleDateString()}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleInvitationAction(inv.id, 'accept')}
-                    className="rounded-lg bg-[#E85D87] px-3 py-1.5 text-[11px] font-semibold text-[#20131D] hover:bg-[#FF7FA8]"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleInvitationAction(inv.id, 'decline')}
-                    className="rounded-lg border border-[#4B3041] bg-[#291923] px-3 py-1.5 text-[11px] text-[#E0C9D2] hover:bg-[#382131]"
-                  >
-                    Decline
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
