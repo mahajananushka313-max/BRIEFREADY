@@ -15,6 +15,20 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  /* Cherry Voltage & Landing Typography Tokens */
+  --cv-surface-base: #170F15;
+  --cv-surface-elevated: #20131D;
+  --cv-surface-card: #291923;
+  --cv-surface-hover: #382131;
+  --cv-border: #4B3041;
+  --cv-text-primary: #FFF0F4;
+  --cv-text-secondary: #E0C9D2;
+  --cv-text-muted: #C4AAB7;
+  --cv-accent-primary: #E85D87;
+  --cv-accent-hover: #FF7FA8;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-landing-body: 'DM Sans', system-ui, sans-serif;
+
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
@@ -108,4 +122,12 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-landing-body {
+  font-family: var(--font-landing-body);
 }
