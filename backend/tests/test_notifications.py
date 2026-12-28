@@ -201,3 +201,70 @@ def test_notification_recipient_resolution_and_collaborator_isolation():
     for headers in (h_owner, h_pending, h_declined, h_revoked, h_unrelated):
         items = [n for n in client.get("/api/v1/notifications", headers=headers).json()["items"] if n["project_id"] == p_id]
         assert items == []
+
+
+def test_collaboration_and_discovery_notification_triggers():
+    # Register client & 2 freelancers
+    c_email = f"notif_c_{uuid4().hex[:6]}@example.com"
+    f1_email = f"notif_f1_{uuid4().hex[:6]}@example.com"
+    f2_email = f"notif_f2_{uuid4().hex[:6]}@example.com"
+
+    def _reg(email: str, role: str) -> dict[str, str]:
+        r = client.post("/api/v1/auth/register", json={"email": email, "password": "Password123!", "full_name": role})
+        assert r.status_code == 201
+        h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+        assert client.post("/api/v1/auth/select-role", headers=h, json={"account_role": role}).status_code == 200
+        return h
+
+    hc = _reg(c_email, "client")
+    hf1 = _reg(f1_email, "freelancer")
+    hf2 = _reg(f2_email, "freelancer")
+
+    p_res = client.post("/api/v1/projects", headers=hc, json={"name": "Notif Events Project"})
+    assert p_res.status_code == 201
+    pid = p_res.json()["id"]
+    assert client.post(f"/api/v1/projects/{pid}/publish", headers=hc).status_code == 200
+
+    # 1. Collaboration: invite f1 -> accept; invite f2 -> decline; invite f2 -> revoke
+    inv1 = client.post(f"/api/v1/projects/{pid}/invitations", headers=hc, json={"email": f1_email}).json()["id"]
+    assert client.post(f"/api/v1/collaboration/invitations/{inv1}/accept", headers=hf1).status_code == 200
+
+    p_dec_id = client.post("/api/v1/projects", headers=hc, json={"name": "Notif Decline Project"}).json()["id"]
+    inv2 = client.post(f"/api/v1/projects/{p_dec_id}/invitations", headers=hc, json={"email": f2_email}).json()["id"]
+    assert client.post(f"/api/v1/collaboration/invitations/{inv2}/decline", headers=hf2).status_code == 200
+
+    inv3 = client.post(f"/api/v1/projects/{p_dec_id}/invitations", headers=hc, json={"email": f2_email}).json()["id"]
+    assert client.post(f"/api/v1/projects/{p_dec_id}/invitations/{inv3}/revoke", headers=hc).status_code == 200
+
+    # 2. Discovery: f2 applies -> withdraws; f2 applies again -> rejected; f2 applies on p2 -> accepted
+    assert client.post(f"/api/v1/projects/{p_dec_id}/publish", headers=hc).status_code == 200
+    app_wd = client.post(
+        f"/api/v1/discovery/projects/{p_dec_id}/apply",
+        headers=hf2,
+        json={"cover_note": "I am an experienced freelancer ready to help with this project."},
+    ).json()["id"]
+    assert client.post(f"/api/v1/discovery/applications/{app_wd}/withdraw", headers=hf2).status_code == 200
+
+    app_rej = client.post(
+        f"/api/v1/discovery/projects/{p_dec_id}/apply",
+        headers=hf2,
+        json={"cover_note": "Applying again with detailed experience for this project."},
+    ).json()["id"]
+    assert client.post(f"/api/v1/projects/{p_dec_id}/applications/{app_rej}/reject", headers=hc).status_code == 200
+
+    p2_id = client.post("/api/v1/projects", headers=hc, json={"name": "Notif Accept Project"}).json()["id"]
+    assert client.post(f"/api/v1/projects/{p2_id}/publish", headers=hc).status_code == 200
+    app_acc = client.post(
+        f"/api/v1/discovery/projects/{p2_id}/apply",
+        headers=hf2,
+        json={"cover_note": "Ready to collaborate and deliver this project on time."},
+    ).json()["id"]
+    assert client.post(f"/api/v1/projects/{p2_id}/applications/{app_acc}/select", headers=hc).status_code == 200
+
+    c_types = {n["event_type"] for n in client.get("/api/v1/notifications", headers=hc).json()["items"]}
+    f1_types = {n["event_type"] for n in client.get("/api/v1/notifications", headers=hf1).json()["items"]}
+    f2_types = {n["event_type"] for n in client.get("/api/v1/notifications", headers=hf2).json()["items"]}
+
+    assert {"collaboration_accepted", "collaboration_declined", "application_received", "application_withdrawn"}.issubset(c_types)
+    assert "collaboration_invited" in f1_types
+    assert {"collaboration_invited", "collaboration_revoked", "application_rejected", "application_accepted"}.issubset(f2_types)

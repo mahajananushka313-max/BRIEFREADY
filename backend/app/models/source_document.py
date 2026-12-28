@@ -21,11 +21,15 @@ class SourceDocument(Base):
     storage_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     source_reference: Mapped[str] = mapped_column(String(500), nullable=False, default="uploaded_file")
     extracted_text: Mapped[str] = mapped_column(Text, nullable=False)
+    voice_note_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("voice_notes.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
 
     project = relationship("Project", back_populates="source_documents")
+    voice_note = relationship("VoiceNote")
     evidence_items = relationship(
         "Evidence", back_populates="source_document", cascade="all, delete-orphan", passive_deletes=True
     )

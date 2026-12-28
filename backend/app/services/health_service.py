@@ -117,6 +117,34 @@ def get_project_health(db: Session, project: Project) -> ProjectHealthSummary:
         total_evidence=total_ev,
     )
 
+    from datetime import datetime, timedelta, timezone
+    from app.models.milestone import Milestone
+
+    milestones = db.query(Milestone).filter(Milestone.project_id == project.id).all()
+    ms_count = len(milestones)
+    ms_approved = sum(1 for m in milestones if m.status == "approved")
+    ms_awaiting = sum(1 for m in milestones if m.status == "completed")
+    now_utc = datetime.now(timezone.utc)
+    soon_utc = now_utc + timedelta(days=3)
+    ms_overdue = 0
+    ms_upcoming = 0
+    for m in milestones:
+        if m.target_date and m.status != "approved":
+            td = m.target_date if m.target_date.tzinfo is not None else m.target_date.replace(tzinfo=timezone.utc)
+            if td < now_utc:
+                ms_overdue += 1
+            elif td <= soon_utc:
+                ms_upcoming += 1
+
+    if ms_overdue > 0:
+        reasons.append(f"{ms_overdue} milestone(s) overdue.")
+        if health_status == "Healthy":
+            health_status = "At Risk" if ms_overdue >= 2 else "Needs Attention"
+    if ms_awaiting > 0:
+        reasons.append(f"{ms_awaiting} completed milestone(s) awaiting client approval.")
+    if ms_upcoming > 0:
+        reasons.append(f"{ms_upcoming} milestone deadline(s) approaching within 3 days.")
+
     return ProjectHealthSummary(
         project_id=project.id,
         project_name=project.name,
@@ -139,6 +167,11 @@ def get_project_health(db: Session, project: Project) -> ProjectHealthSummary:
         open_scope_issues=len(issues),
         scope_changes_count=len(changes),
         requires_reapproval=requires_reapproval,
+        milestone_count=ms_count,
+        approved_milestones=ms_approved,
+        completed_milestones_awaiting_approval=ms_awaiting,
+        overdue_milestones=ms_overdue,
+        upcoming_milestones=ms_upcoming,
         updated_at=project.updated_at,
     )
 

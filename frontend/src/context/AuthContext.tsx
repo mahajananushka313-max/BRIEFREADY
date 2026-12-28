@@ -23,6 +23,8 @@ interface AuthResponse {
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
+  isDemoSession: boolean;
+  startDemoSession: () => Promise<string>;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<AuthUser>;
   register: (
     fullName: string,
@@ -143,6 +145,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return updated;
   }
 
+  async function startDemoSession(): Promise<string> {
+    const res = await apiRequest<AuthResponse & { demo_project_id: string }>('/auth/demo-session', {
+      method: 'POST',
+    });
+    setAuthToken(res.access_token);
+    localStorage.setItem(TOKEN_KEY, res.access_token);
+    localStorage.setItem('briefready_demo_mode', 'true');
+    setUser(res.user);
+    return res.demo_project_id;
+  }
+
   async function logout() {
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
@@ -151,13 +164,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setAuthToken(null);
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('briefready_demo_mode');
     sessionStorage.removeItem(TOKEN_KEY);
     setUser(null);
   }
 
+  const isDemoSession =
+    (typeof window !== 'undefined' && localStorage.getItem('briefready_demo_mode') === 'true') ||
+    Boolean(user?.email?.endsWith('@demo.briefready.local'));
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, googleLogin, selectAccountRole, completeOnboarding, logout, updateUser: setUser }}
+      value={{
+        user,
+        loading,
+        isDemoSession,
+        startDemoSession,
+        login,
+        register,
+        googleLogin,
+        selectAccountRole,
+        completeOnboarding,
+        logout,
+        updateUser: setUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

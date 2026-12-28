@@ -63,7 +63,7 @@ function getPageTitle(pathname: string): string {
 export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, isDemoSession } = useAuth();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -290,6 +290,23 @@ export function AppLayout({ children }: AppLayoutProps) {
         </header>
 
         <main className="relative z-10 flex-1 px-4 py-6 pb-20 sm:px-8 sm:pt-6 sm:pb-20">
+          {isDemoSession && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E85D87]/40 bg-[#291923] px-4 py-2 text-xs text-[#FFF0F4]">
+              <span>
+                <strong className="text-[#FF7FA8]">FREELANCER DEMO MODE</strong> — Exploring an isolated sample workspace.
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  await logout();
+                  navigate('/');
+                }}
+                className="rounded-lg border border-[#4B3041] bg-[#20131D] px-2.5 py-1 text-[11px] font-medium text-[#E0C9D2] hover:text-[#FFF0F4]"
+              >
+                Return to Landing
+              </button>
+            </div>
+          )}
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

@@ -24,6 +24,11 @@ export interface ProjectHealthSummary {
   open_scope_issues: number;
   scope_changes_count: number;
   requires_reapproval: boolean;
+  milestone_count?: number;
+  approved_milestones?: number;
+  completed_milestones_awaiting_approval?: number;
+  overdue_milestones?: number;
+  upcoming_milestones?: number;
   updated_at: string;
 }
 

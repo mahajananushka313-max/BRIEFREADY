@@ -173,10 +173,85 @@ def analyze_project_scope(db: Session, project_id: str) -> list[ScopeIssue]:
             suggested_resolution="Share the client portal link so the client can answer pending questions.",
         )
 
+    # 6. Semantic contradiction detection (complementary to deterministic CONFLICT_PAIRS; non-destructive on AI failure)
+    _detect_semantic_contradictions(db, requirements, detected, add_issue)
+
     for issue in detected:
         db.add(issue)
     db.commit()
     return db.query(ScopeIssue).filter(ScopeIssue.project_id == project_id).order_by(ScopeIssue.created_at.desc()).all()
+
+
+def _detect_semantic_contradictions(
+    db: Session,
+    requirements: list[Requirement],
+    detected: list[ScopeIssue],
+    add_issue,
+) -> None:
+    """Detect semantic contradictions across active requirements using Gemini without failing on AI errors."""
+    if len(requirements) < 2:
+        return
+
+    from app.ai.gemini_client import GeminiClient, _strip_markdown_fences, is_demo_mode
+    from app.services.settings_service import get_effective_api_key, get_or_create_settings
+    import json
+    import logging
+
+    app_cfg = get_or_create_settings(db)
+    effective_key = get_effective_api_key(app_cfg)
+    if is_demo_mode(app_cfg.ai_mode) or not effective_key:
+        return
+
+    existing_pairs = {
+        tuple(sorted((i.related_requirement_id, i.conflicting_requirement_id)))
+        for i in detected
+        if i.issue_type == "conflict" and i.related_requirement_id and i.conflicting_requirement_id
+    }
+    req_by_id = {r.id: r for r in requirements}
+    req_lines = "\n".join(
+        f"- id={r.id} | status={r.status} | title={r.title} | desc={r.description or ''}"
+        for r in requirements[:25]
+    )
+    prompt = (
+        "Analyze these project requirements for genuine SEMANTIC CONTRADICTIONS "
+        "(opposing functionality, incompatible technical constraints, conflicting deadlines, budgets, or permissions). "
+        "Do NOT flag mere differences, additions, or explicitly confirmed updates as contradictions.\n\n"
+        f"REQUIREMENTS:\n{req_lines}\n\n"
+        "Return ONLY valid JSON array (empty [] if none): "
+        '[{"req_a_id": "string", "req_b_id": "string", "severity": "high|medium", '
+        '"title": "string", "description": "string", "suggested_resolution": "string"}]'
+    )
+    try:
+        gemini = GeminiClient(api_key=effective_key, model=app_cfg.gemini_model)
+        parsed = json.loads(_strip_markdown_fences(gemini.generate_text(prompt)))
+        if not isinstance(parsed, list):
+            return
+        for item in parsed[:10]:
+            a_id = str(item.get("req_a_id") or "")
+            b_id = str(item.get("req_b_id") or "")
+            if not a_id or not b_id or a_id == b_id or a_id not in req_by_id or b_id not in req_by_id:
+                continue
+            pair = tuple(sorted((a_id, b_id)))
+            if pair in existing_pairs:
+                continue
+            existing_pairs.add(pair)
+            ev_a = db.query(Evidence).filter(Evidence.requirement_id == a_id).first()
+            ev_b = db.query(Evidence).filter(Evidence.requirement_id == b_id).first()
+            ev_parts = [e.excerpt for e in (ev_a, ev_b) if e and e.excerpt]
+            add_issue(
+                issue_type="conflict",
+                severity="high" if item.get("severity") == "high" else "medium",
+                title=str(item.get("title") or "Semantic requirement contradiction")[:255],
+                description=str(item.get("description") or "Requirements appear semantically incompatible."),
+                suggested_resolution=str(
+                    item.get("suggested_resolution") or "Clarify with the client which requirement takes precedence."
+                ),
+                req_id=a_id,
+                conflict_req_id=b_id,
+                evidence=" | ".join(ev_parts) if ev_parts else None,
+            )
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Semantic contradiction detection skipped: %s", type(exc).__name__)
 
 
 def update_scope_issue_status(db: Session, issue_id: str, new_status: str) -> ScopeIssue:

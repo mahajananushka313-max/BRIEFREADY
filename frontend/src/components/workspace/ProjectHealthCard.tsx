@@ -48,6 +48,28 @@ export function ProjectHealthCard({ projectId }: { projectId: string }) {
         <MetricTile label="Deliverables" value={`${health.deliverable_completion_pct}%`} />
         <MetricTile label="Approval" value={health.approval_status} tone="accent" />
       </div>
+      {(health.milestone_count ?? 0) > 0 && (
+        <div className="mt-3 pt-3 border-t border-[#4B3041] flex flex-wrap items-center gap-3 text-xs text-[#E0C9D2]">
+          <span>
+            Milestones: <strong className="text-[#FFF0F4]">{health.approved_milestones ?? 0}/{health.milestone_count}</strong> approved
+          </span>
+          {(health.completed_milestones_awaiting_approval ?? 0) > 0 && (
+            <span className="text-amber-300">
+              {health.completed_milestones_awaiting_approval} awaiting approval
+            </span>
+          )}
+          {(health.overdue_milestones ?? 0) > 0 && (
+            <span className="text-rose-300 font-medium">
+              {health.overdue_milestones} overdue
+            </span>
+          )}
+          {(health.upcoming_milestones ?? 0) > 0 && (
+            <span className="text-[#FF7FA8]">
+              {health.upcoming_milestones} due soon
+            </span>
+          )}
+        </div>
+      )}
     </Panel>
   );
 }

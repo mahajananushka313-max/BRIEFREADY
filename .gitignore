@@ -55,6 +55,7 @@ pnpm-debug.log*
 Thumbs.db
 # Uploaded files and private data
 backend/storage/uploads/
+backend/storage/voice_notes/
 storage/uploads/
 uploads/
 

@@ -147,6 +147,20 @@ def apply_to_project(
         status="pending",
     )
     db.add(app_row)
+    db.flush()
+    from app.services import notification_service
+
+    notification_service.create_notification(
+        db,
+        project_id=project_id,
+        event_type="application_received",
+        title="New freelancer application",
+        description=f"{current_user.full_name or current_user.email} applied to collaborate on {project.name}.",
+        related_resource_id=app_row.id,
+        event_key=f"app_recv:{app_row.id}",
+        actor_user_id=current_user.id,
+        recipient_user_ids=[project.user_id],
+    )
     db.commit()
     db.refresh(app_row)
     return _to_app_read(app_row, db)
@@ -180,6 +194,21 @@ def withdraw_application(
     if row.status not in ("pending", "shortlisted"):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only pending applications can be withdrawn.")
     row.status = "withdrawn"
+    proj = db.query(Project).filter(Project.id == row.project_id).first()
+    if proj and proj.user_id:
+        from app.services import notification_service
+
+        notification_service.create_notification(
+            db,
+            project_id=row.project_id,
+            event_type="application_withdrawn",
+            title="Freelancer application withdrawn",
+            description=f"{current_user.full_name or current_user.email} withdrew their application.",
+            related_resource_id=row.id,
+            event_key=f"app_wd:{row.id}",
+            actor_user_id=current_user.id,
+            recipient_user_ids=[proj.user_id],
+        )
     db.commit()
     db.refresh(row)
     return _to_app_read(row, db)
@@ -257,6 +286,19 @@ def select_applicant(
         accepted_at=datetime.now(timezone.utc),
     )
     db.add(collab)
+    from app.services import notification_service
+
+    notification_service.create_notification(
+        db,
+        project_id=project_id,
+        event_type="application_accepted",
+        title="Application accepted",
+        description=f"Your application for {project.name} was accepted. You now have shared workspace access.",
+        related_resource_id=app_row.id,
+        event_key=f"app_acc:{app_row.id}",
+        actor_user_id=current_user.id,
+        recipient_user_ids=[app_row.freelancer_id],
+    )
     db.commit()
     db.refresh(app_row)
     return _to_app_read(app_row, db)
@@ -282,6 +324,19 @@ def reject_applicant(
     if not app_row:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Application not found.")
     app_row.status = "rejected"
+    from app.services import notification_service
+
+    notification_service.create_notification(
+        db,
+        project_id=project_id,
+        event_type="application_rejected",
+        title="Application not selected",
+        description=f"Your application for {project.name} was not selected.",
+        related_resource_id=app_row.id,
+        event_key=f"app_rej:{app_row.id}",
+        actor_user_id=current_user.id,
+        recipient_user_ids=[app_row.freelancer_id],
+    )
     db.commit()
     db.refresh(app_row)
     return _to_app_read(app_row, db)

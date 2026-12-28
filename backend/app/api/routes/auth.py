@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 from pydantic import BaseModel, Field
@@ -162,6 +162,22 @@ def logout(current_user: User = Depends(get_current_user), db: Session = Depends
     current_user.token_version += 1
     db.commit()
     return {"message": "Logged out successfully."}
+
+
+@router.post("/demo-session")
+def create_demo_session(request: Request, db: Session = Depends(get_db)):
+    from app.core.rate_limit import SlidingWindowRateLimiter
+    from app.services.demo_service import create_isolated_demo_session
+
+    client_ip = request.client.host if request.client else "unknown"
+    SlidingWindowRateLimiter().check(f"demo-session:{client_ip}", limit=15, window_seconds=300)
+    demo_user, token, project_id = create_isolated_demo_session(db)
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": UserRead.model_validate(demo_user, from_attributes=True),
+        "demo_project_id": project_id,
+    }
 
 
 @router.post("/google", response_model=AuthResponse)

@@ -116,8 +116,8 @@ export function Dashboard() {
         const list = await projectService.list();
         setProjects(list);
       }
-    } catch {
-      // handled gracefully
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to update invitation.');
     }
   }
 

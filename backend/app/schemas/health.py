@@ -28,6 +28,11 @@ class ProjectHealthSummary(BaseModel):
     open_scope_issues: int
     scope_changes_count: int
     requires_reapproval: bool
+    milestone_count: int = 0
+    approved_milestones: int = 0
+    completed_milestones_awaiting_approval: int = 0
+    overdue_milestones: int = 0
+    upcoming_milestones: int = 0
     updated_at: datetime
 
 

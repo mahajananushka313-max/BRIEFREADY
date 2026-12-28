@@ -16,6 +16,7 @@ from app.api.routes import (
     health,
     lifecycle,
     meetings,
+    milestones,
     negotiator,
     notifications,
     projects,
@@ -24,6 +25,7 @@ from app.api.routes import (
     scope,
     settings,
     traceability,
+    voice_notes,
 )
 
 api_router = APIRouter()
@@ -50,3 +52,5 @@ api_router.include_router(settings.router, prefix="/settings", tags=["settings"]
 api_router.include_router(collaboration.router, tags=["collaboration"])
 api_router.include_router(discovery.router, tags=["discovery"])
 api_router.include_router(directory.router, tags=["directory"])
+api_router.include_router(voice_notes.router, prefix="/voice-notes", tags=["voice-notes"])
+api_router.include_router(milestones.router, prefix="/milestones", tags=["milestones"])

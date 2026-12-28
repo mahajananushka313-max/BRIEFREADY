@@ -6,7 +6,8 @@ import { ErrorBanner } from '../components/common/ErrorBanner';
 import { useAuth } from '../context/AuthContext';
 
 export function Login() {
-  const { login } = useAuth();
+  const { login, startDemoSession } = useAuth();
+  const [demoLoading, setDemoLoading] = useState(false);
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -99,6 +100,26 @@ export function Login() {
         </div>
 
         <GoogleSignInButton onError={setError} />
+
+        <button
+          type="button"
+          disabled={demoLoading}
+          onClick={async () => {
+            setDemoLoading(true);
+            setError('');
+            try {
+              const pid = await startDemoSession();
+              navigate(`/projects/${pid}`);
+            } catch (err) {
+              setError(err instanceof Error ? err.message : 'Unable to start demo session.');
+            } finally {
+              setDemoLoading(false);
+            }
+          }}
+          className="w-full rounded-xl border border-[#E85D87]/40 bg-[#291923] py-2.5 text-xs font-semibold text-[#FF7FA8] hover:bg-[#382131] disabled:opacity-50 transition"
+        >
+          {demoLoading ? 'Starting Demo...' : 'Explore Live Demo (No Sign-Up)'}
+        </button>
 
         <p className="text-center text-xs text-[#E0C9D2]">
           Don’t have an account?{' '}

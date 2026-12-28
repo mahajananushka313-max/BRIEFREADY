@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { VoiceNotePlayer } from './VoiceNotePlayer';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -45,6 +46,9 @@ interface EvidenceItem {
   requirement_id: string;
   source_document_id: string;
   source_filename?: string | null;
+  voice_note_id?: string | null;
+  audio_timestamp?: string | null;
+  original_excerpt?: string | null;
   excerpt: string;
   start_offset: number;
   end_offset: number;
@@ -75,6 +79,7 @@ export function Round3IntelligencePanel({ projectId }: Props) {
   const [requirements, setRequirements] = useState<RequirementItem[]>([]);
   const [selectedReqId, setSelectedReqId] = useState<string | null>(null);
   const [evidenceList, setEvidenceList] = useState<EvidenceItem[]>([]);
+  const [playingEvidenceId, setPlayingEvidenceId] = useState<string | null>(null);
   const [newToken, setNewToken] = useState<string | null>(null);
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -492,6 +497,48 @@ export function Round3IntelligencePanel({ projectId }: Props) {
                         <blockquote className="text-xs text-[#FFF0F4] border-l-2 border-[#E85D87]/30 pl-2.5 italic">
                           "{ev.excerpt}"
                         </blockquote>
+                        {ev.original_excerpt && (
+                          <div className="text-[11px] text-[#C4AAB7] pl-2.5">
+                            Original spoken: &ldquo;{ev.original_excerpt}&rdquo;
+                          </div>
+                        )}
+                        {ev.voice_note_id && (
+                          <div className="space-y-2 pt-1">
+                            <div className="flex items-center gap-2">
+                              {ev.audio_timestamp && (
+                                <span className="rounded bg-[#291923] border border-[#4B3041] px-2 py-0.5 text-[10px] text-[#FF7FA8]">
+                                  Audio {ev.audio_timestamp}
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPlayingEvidenceId((prev) => (prev === ev.id ? null : ev.id))
+                                }
+                                className="text-[11px] text-[#FF7FA8] hover:underline"
+                              >
+                                {playingEvidenceId === ev.id
+                                  ? 'Hide Audio Player'
+                                  : ev.audio_timestamp
+                                    ? `Play from ${ev.audio_timestamp.split('-')[0]}`
+                                    : 'Play Voice Note'}
+                              </button>
+                            </div>
+                            {playingEvidenceId === ev.id && (
+                              <VoiceNotePlayer
+                                noteId={ev.voice_note_id}
+                                filename={ev.source_filename || 'voice-note'}
+                                initialTimeSeconds={(() => {
+                                  const start = ev.audio_timestamp?.split('-')[0] || '';
+                                  const parts = start.split(':').map(Number);
+                                  return parts.length === 2 && !parts.some(Number.isNaN)
+                                    ? parts[0] * 60 + parts[1]
+                                    : 0;
+                                })()}
+                              />
+                            )}
+                          </div>
+                        )}
                         <div className="flex items-center gap-2">
                           <button
                             type="button"

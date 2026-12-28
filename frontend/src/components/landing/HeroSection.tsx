@@ -1,10 +1,28 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { type MouseEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { HeroBackgroundChaosToClarity } from './HeroBackgroundChaosToClarity';
 
 export function HeroSection() {
+  const { startDemoSession } = useAuth();
+  const navigate = useNavigate();
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
   const [glow, setGlow] = useState({ x: 50, y: 40 });
+
+  const handleDemo = async () => {
+    setDemoLoading(true);
+    setDemoError(null);
+    try {
+      const projectId = await startDemoSession();
+      navigate(`/projects/${projectId}`);
+    } catch (err) {
+      setDemoError(err instanceof Error ? err.message : 'Unable to start demo session.');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   function handleMouseMove(e: MouseEvent<HTMLElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -56,6 +74,16 @@ export function HeroSection() {
               Explore BriefReady
               <ArrowRight className="h-4 w-4" />
             </Link>
+            <button
+              type="button"
+              disabled={demoLoading}
+              onClick={() => void handleDemo()}
+              className="font-display inline-flex items-center gap-2 rounded-lg border border-[#E85D87]/50 bg-[#291923] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#FF7FA8] hover:bg-[#382131] disabled:opacity-50 transition-colors"
+            >
+              <Sparkles className="h-4 w-4" />
+              {demoLoading ? 'Starting Demo...' : 'Explore Live Demo'}
+            </button>
+            {demoError && <p className="w-full text-xs text-rose-300">{demoError}</p>}
             <a
               href="#workflow"
               className="font-display inline-flex items-center gap-2 rounded-lg border border-[#4B3041] bg-[#291923] px-5 py-2.5 text-sm font-semibold tracking-tight text-[#FFF0F4] hover:bg-[#20131D] transition-colors"

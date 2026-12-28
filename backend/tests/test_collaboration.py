@@ -435,3 +435,79 @@ def test_sqlite_project_collaborators_migration_preserves_rows(tmp_path, monkeyp
                 )
             )
     temp_engine.dispose()
+
+
+def test_unregistered_email_invitation_accepted_via_dashboard_id():
+    from fastapi.testclient import TestClient
+    from app.core.database import init_db
+    from app.main import app
+
+    init_db()
+    client = TestClient(app)
+    client_email = f"dash_client_{uuid4().hex[:8]}@example.com"
+    free_email = f"dash_free_{uuid4().hex[:8]}@example.com"
+
+    c_reg = client.post(
+        "/api/v1/auth/register",
+        json={"email": client_email, "password": "Password123!", "full_name": "Dash Client"},
+    )
+    assert c_reg.status_code == 201
+    c_tok = c_reg.json()["access_token"]
+    assert client.post(
+        "/api/v1/auth/select-role",
+        headers={"Authorization": f"Bearer {c_tok}"},
+        json={"account_role": "client"},
+    ).status_code == 200
+
+    proj = client.post(
+        "/api/v1/projects",
+        headers={"Authorization": f"Bearer {c_tok}"},
+        json={"name": "Dash Invite Project"},
+    )
+    assert proj.status_code == 201
+    proj_id = proj.json()["id"]
+
+    # Client invites unregistered email
+    inv = client.post(
+        f"/api/v1/projects/{proj_id}/invitations",
+        headers={"Authorization": f"Bearer {c_tok}"},
+        json={"email": free_email},
+    )
+    assert inv.status_code == 201
+    inv_id = inv.json()["id"]
+
+    # Freelancer registers later
+    f_reg = client.post(
+        "/api/v1/auth/register",
+        json={"email": free_email, "password": "Password123!", "full_name": "Dash Freelancer"},
+    )
+    assert f_reg.status_code == 201
+    f_tok = f_reg.json()["access_token"]
+    assert client.post(
+        "/api/v1/auth/select-role",
+        headers={"Authorization": f"Bearer {f_tok}"},
+        json={"account_role": "freelancer"},
+    ).status_code == 200
+
+    # Freelancer sees pending invitation on dashboard and accepts by ID
+    my_invs = client.get("/api/v1/collaboration/invitations", headers={"Authorization": f"Bearer {f_tok}"})
+    assert my_invs.status_code == 200
+    assert any(i["id"] == inv_id and i["status"] == "pending" for i in my_invs.json())
+
+    acc = client.post(
+        f"/api/v1/collaboration/invitations/{inv_id}/accept",
+        headers={"Authorization": f"Bearer {f_tok}"},
+    )
+    assert acc.status_code == 200
+    assert acc.json()["status"] == "accepted"
+
+    # Duplicate accept returns 409
+    dup = client.post(
+        f"/api/v1/collaboration/invitations/{inv_id}/accept",
+        headers={"Authorization": f"Bearer {f_tok}"},
+    )
+    assert dup.status_code == 409
+
+    # Freelancer can now access the shared project
+    shared = client.get(f"/api/v1/projects/{proj_id}", headers={"Authorization": f"Bearer {f_tok}"})
+    assert shared.status_code == 200

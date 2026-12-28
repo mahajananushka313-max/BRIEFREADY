@@ -21,6 +21,8 @@ export type WorkspaceSectionId =
   | 'risks'
   | 'negotiator'
   | 'meetings'
+  | 'voice-notes'
+  | 'milestones'
   | 'lifecycle';
 
 interface ProjectWorkspaceSidebarProps {
@@ -76,6 +78,8 @@ export function ProjectWorkspaceSidebar({
         { id: 'risks', label: 'Risk Intelligence', icon: AlertOctagon, section: 'risks' },
         { id: 'negotiator', label: 'Scope Negotiator', icon: Scale, section: 'negotiator' },
         { id: 'meetings', label: 'Meeting Import', icon: MessageSquarePlus, section: 'meetings' },
+        { id: 'voice-notes', label: 'Voice Notes', icon: MessageSquarePlus, section: 'voice-notes' },
+        { id: 'milestones', label: 'Milestones', icon: Network, section: 'milestones' },
         { id: 'traceability', label: 'Traceability', icon: Network, section: 'traceability' },
       ],
     },

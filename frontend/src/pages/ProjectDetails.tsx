@@ -18,6 +18,8 @@ import { useToast } from '../components/common/Toast';
 import { ClientProjectWorkspace } from '../components/workspace/ClientProjectWorkspace';
 import { LifecycleIntelligencePanel } from '../components/workspace/LifecycleIntelligencePanel';
 import { MeetingImportPanel } from '../components/workspace/MeetingImportPanel';
+import { VoiceNotesPanel } from '../components/workspace/VoiceNotesPanel';
+import { MilestonesPanel } from '../components/workspace/MilestonesPanel';
 import {
   ProjectCommandPalette,
   type CommandItem,
@@ -74,6 +76,16 @@ const SECTION_META: Record<
     title: 'Smart Meeting Import',
     description:
       'Import meeting transcripts or notes to extract requirements, decisions, and action items.',
+  },
+  'voice-notes': {
+    title: 'Project Voice Notes & Documentation',
+    description:
+      'Record or upload client calls, transcribe, generate editable notes, and export PDFs.',
+  },
+  milestones: {
+    title: 'Project Milestones & Progress',
+    description:
+      'Track milestone target dates, linked deliverables, and client milestone approvals.',
   },
   lifecycle: {
     title: 'Lifecycle, Version Comparison & PDF Export',
@@ -229,6 +241,8 @@ export function ProjectDetails() {
       { id: 'sec-risks', label: 'Risk Intelligence', group: 'Intelligence', onSelect: () => setActiveSection('risks') },
       { id: 'sec-neg', label: 'AI Scope Negotiator', group: 'Intelligence', onSelect: () => setActiveSection('negotiator') },
       { id: 'sec-meet', label: 'Smart Meeting Import', group: 'Intelligence', onSelect: () => setActiveSection('meetings') },
+    { id: 'sec-voice', label: 'Voice Notes & Docs', group: 'Intelligence', onSelect: () => setActiveSection('voice-notes') },
+    { id: 'sec-ms', label: 'Milestones & Progress', group: 'Management', onSelect: () => setActiveSection('milestones') },
       { id: 'sec-life', label: 'Lifecycle, Versions & PDF Export', group: 'Management', onSelect: () => setActiveSection('lifecycle') },
       { id: 'act-req', label: 'Open Requirements', group: 'Planning', onSelect: () => navigate(`/requirements?projectId=${projectId}`) },
       { id: 'act-deliv', label: 'Open Deliverables', group: 'Planning', onSelect: () => navigate(`/deliverables?projectId=${projectId}`) },
@@ -537,6 +551,8 @@ export function ProjectDetails() {
           {activeSection === 'risks' && <RiskIntelligencePanel projectId={projectId} />}
           {activeSection === 'negotiator' && <ScopeNegotiatorPanel projectId={projectId} />}
           {activeSection === 'meetings' && <MeetingImportPanel projectId={projectId} />}
+          {activeSection === 'voice-notes' && <VoiceNotesPanel projectId={projectId} />}
+          {activeSection === 'milestones' && <MilestonesPanel projectId={projectId} />}
           {activeSection === 'lifecycle' && <LifecycleIntelligencePanel projectId={projectId} />}
         </main>
       </div>

@@ -140,6 +140,24 @@ def _apply_safe_migrations() -> None:
                 conn.execute(text("ALTER TABLE evidence ADD COLUMN location_label VARCHAR(255)"))
             if "verified_at" not in ecols:
                 conn.execute(text("ALTER TABLE evidence ADD COLUMN verified_at TIMESTAMP WITH TIME ZONE"))
+        if "voice_notes" in inspector.get_table_names():
+            vncols = {c["name"] for c in inspector.get_columns("voice_notes")}
+            if "original_transcript_text" not in vncols:
+                conn.execute(text("ALTER TABLE voice_notes ADD COLUMN original_transcript_text TEXT"))
+        if "source_documents" in inspector.get_table_names():
+            sdcols = {c["name"] for c in inspector.get_columns("source_documents")}
+            if "voice_note_id" not in sdcols:
+                conn.execute(text("ALTER TABLE source_documents ADD COLUMN voice_note_id VARCHAR(36)"))
+        if "deliverables" in inspector.get_table_names():
+            dcols = {c["name"] for c in inspector.get_columns("deliverables")}
+            if "milestone_id" not in dcols:
+                conn.execute(text("ALTER TABLE deliverables ADD COLUMN milestone_id VARCHAR(36)"))
+        if "voice_note_documents" in inspector.get_table_names():
+            vcols = {c["name"] for c in inspector.get_columns("voice_note_documents")}
+            if "language" not in vcols:
+                conn.execute(text("ALTER TABLE voice_note_documents ADD COLUMN language VARCHAR(64) DEFAULT 'Original' NOT NULL"))
+            if "translations" not in vcols:
+                conn.execute(text("ALTER TABLE voice_note_documents ADD COLUMN translations JSON DEFAULT '{}' NOT NULL"))
 
 
 def init_db() -> None:

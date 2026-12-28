@@ -37,3 +37,39 @@ class Evidence(Base):
     @property
     def source_filename(self) -> str | None:
         return self.source_document.filename if self.source_document else None
+
+    @property
+    def voice_note_id(self) -> str | None:
+        return self.source_document.voice_note_id if self.source_document else None
+
+    def _matched_segment(self) -> dict | None:
+        if not self.source_document or not self.source_document.voice_note:
+            return None
+        segs = self.source_document.voice_note.transcript_segments or []
+        q = (self.excerpt or "").strip().lower()
+        if not q:
+            return None
+        for seg in segs:
+            txt = str(seg.get("text") or "").strip().lower()
+            if txt and (q in txt or txt in q):
+                return seg
+        return None
+
+    @property
+    def audio_timestamp(self) -> str | None:
+        seg = self._matched_segment()
+        if not seg:
+            return None
+        start = str(seg.get("start") or "").strip()
+        end = str(seg.get("end") or "").strip()
+        if start and end:
+            return f"{start}-{end}"
+        return start or end or None
+
+    @property
+    def original_excerpt(self) -> str | None:
+        seg = self._matched_segment()
+        if not seg:
+            return None
+        orig = seg.get("original_text")
+        return str(orig).strip() if orig else None

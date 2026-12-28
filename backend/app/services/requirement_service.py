@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.evidence import Evidence
+from app.models.source_document import SourceDocument
 from app.models.requirement import Requirement
 from app.schemas.evidence import EvidenceCreate
 from app.schemas.requirement import RequirementCreate, RequirementUpdate
@@ -113,7 +114,7 @@ def list_evidence_for_requirement(db: Session, requirement_id: str) -> list[Evid
     get_requirement(db, requirement_id)
     return (
         db.query(Evidence)
-        .options(selectinload(Evidence.source_document))
+        .options(selectinload(Evidence.source_document).selectinload(SourceDocument.voice_note))
         .filter(Evidence.requirement_id == requirement_id)
         .all()
     )
@@ -123,7 +124,7 @@ def list_evidence_for_document(db: Session, document_id: str) -> list[Evidence]:
     get_document(db, document_id)
     return (
         db.query(Evidence)
-        .options(selectinload(Evidence.source_document))
+        .options(selectinload(Evidence.source_document).selectinload(SourceDocument.voice_note))
         .filter(Evidence.source_document_id == document_id)
         .all()
     )

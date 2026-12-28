@@ -141,6 +141,21 @@ def invite_collaborator(
         invited_by=current_user.id,
     )
     db.add(collab)
+    db.flush()
+    if collab.user_id:
+        from app.services import notification_service
+
+        notification_service.create_notification(
+            db,
+            project_id=project_id,
+            event_type="collaboration_invited",
+            title="Project collaboration invitation",
+            description=f"You were invited to collaborate on {project.name}.",
+            related_resource_id=collab.id,
+            event_key=f"collab_inv:{collab.id}",
+            actor_user_id=current_user.id,
+            recipient_user_ids=[collab.user_id],
+        )
     db.commit()
     db.refresh(collab)
     send_project_invitation_email(
@@ -238,6 +253,20 @@ def revoke_invitation(
     if collab.status != "pending":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only pending invitations can be revoked.")
     collab.status = "revoked"
+    if collab.user_id:
+        from app.services import notification_service
+
+        notification_service.create_notification(
+            db,
+            project_id=collab.project_id,
+            event_type="collaboration_revoked",
+            title="Project invitation revoked",
+            description="A pending project collaboration invitation was revoked.",
+            related_resource_id=collab.id,
+            event_key=f"collab_rev:{collab.id}",
+            actor_user_id=current_user.id,
+            recipient_user_ids=[collab.user_id],
+        )
     db.commit()
     db.refresh(collab)
     return _to_read(collab, db)
@@ -306,6 +335,19 @@ def accept_invitation_by_token(
     collab.status = "accepted"
     collab.accepted_at = datetime.now(timezone.utc)
     collab.token_hash = None
+    from app.services import notification_service
+
+    notification_service.create_notification(
+        db,
+        project_id=collab.project_id,
+        event_type="collaboration_accepted",
+        title="Collaboration invitation accepted",
+        description=f"{current_user.full_name or current_user.email} accepted your project invitation.",
+        related_resource_id=collab.id,
+        event_key=f"collab_acc:{collab.id}",
+        actor_user_id=current_user.id,
+        recipient_user_ids=[collab.invited_by],
+    )
     db.commit()
     db.refresh(collab)
     return _to_read(collab, db)
@@ -320,12 +362,34 @@ def accept_invitation(
     if current_user.account_role not in ("client", "freelancer"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account role required to accept invitations.")
     collab = db.query(ProjectCollaborator).filter(ProjectCollaborator.id == invitation_id).first()
-    if not collab or collab.user_id != current_user.id:
+    is_recipient = collab and (
+        collab.user_id == current_user.id
+        or (
+            collab.user_id is None
+            and collab.invitee_email
+            and collab.invitee_email.lower() == current_user.email.lower()
+        )
+    )
+    if not is_recipient:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invitation not found.")
     if collab.status != "pending":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Invitation is no longer pending.")
+    collab.user_id = current_user.id
     collab.status = "accepted"
     collab.accepted_at = datetime.now(timezone.utc)
+    from app.services import notification_service
+
+    notification_service.create_notification(
+        db,
+        project_id=collab.project_id,
+        event_type="collaboration_accepted",
+        title="Collaboration invitation accepted",
+        description=f"{current_user.full_name or current_user.email} accepted your project invitation.",
+        related_resource_id=collab.id,
+        event_key=f"collab_acc:{collab.id}",
+        actor_user_id=current_user.id,
+        recipient_user_ids=[collab.invited_by],
+    )
     db.commit()
     db.refresh(collab)
     return _to_read(collab, db)
@@ -340,11 +404,33 @@ def decline_invitation(
     if current_user.account_role not in ("client", "freelancer"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account role required to decline invitations.")
     collab = db.query(ProjectCollaborator).filter(ProjectCollaborator.id == invitation_id).first()
-    if not collab or collab.user_id != current_user.id:
+    is_recipient = collab and (
+        collab.user_id == current_user.id
+        or (
+            collab.user_id is None
+            and collab.invitee_email
+            and collab.invitee_email.lower() == current_user.email.lower()
+        )
+    )
+    if not is_recipient:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invitation not found.")
     if collab.status != "pending":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Invitation is no longer pending.")
+    collab.user_id = current_user.id
     collab.status = "declined"
+    from app.services import notification_service
+
+    notification_service.create_notification(
+        db,
+        project_id=collab.project_id,
+        event_type="collaboration_declined",
+        title="Collaboration invitation declined",
+        description=f"{current_user.full_name or current_user.email} declined your project invitation.",
+        related_resource_id=collab.id,
+        event_key=f"collab_dec:{collab.id}",
+        actor_user_id=current_user.id,
+        recipient_user_ids=[collab.invited_by],
+    )
     db.commit()
     db.refresh(collab)
     return _to_read(collab, db)

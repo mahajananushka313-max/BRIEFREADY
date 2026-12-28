@@ -35,6 +35,9 @@ class EvidenceRead(BaseModel):
     location_label: str | None = None
     verified_at: datetime | None = None
     source_filename: str | None = None
+    voice_note_id: str | None = None
+    audio_timestamp: str | None = None
+    original_excerpt: str | None = None
 
 
 class EvidenceVerifyRequest(BaseModel):

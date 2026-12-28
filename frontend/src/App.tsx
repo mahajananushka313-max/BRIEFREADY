@@ -8,6 +8,7 @@ import { Analysis } from './pages/Analysis';
 import { BriefEditor } from './pages/BriefEditor';
 import { BriefLibrary } from './pages/BriefLibrary';
 import { ClientPortal } from './pages/ClientPortal';
+import { PublishedVoiceNote } from './pages/PublishedVoiceNote';
 import { Dashboard } from './pages/Dashboard';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { GlobalClarifications } from './pages/GlobalClarifications';
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="/client/onboarding" element={<ClientOnboarding />} />
             <Route path="/freelancer/onboarding" element={<FreelancerOnboarding />} />
             <Route path="/client/:token" element={<ClientPortal />} />
+        <Route path="/voice-notes/shared/:token" element={<PublishedVoiceNote />} />
             <Route path="/dashboard" element={<AppShell><Dashboard /></AppShell>} />
             <Route path="/client/dashboard" element={<AppShell><ClientDashboard /></AppShell>} />
             <Route path="/directory" element={<AppShell><FreelancerDirectory /></AppShell>} />

@@ -25,6 +25,8 @@ from app.models.requirement import Requirement
 from app.models.scope_issue import ScopeIssue
 from app.models.source_document import SourceDocument
 from app.models.user import EmailVerificationToken, PasswordResetToken, User
+from app.models.voice_note import VoiceNote, VoiceNoteDocument, VoiceNoteTask
+from app.models.milestone import Milestone
 
 __all__ = [
     "Project",
