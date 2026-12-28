@@ -31,7 +31,7 @@ export function Login() {
 
   return (
     <div className="min-h-screen bg-[#170F15] text-[#FFF0F4] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-[#4B3041] bg-[#20131D] p-7 shadow-2xl">
+      <div className="w-full max-w-md space-y-6 rounded-xl border border-[#4B3041] bg-[#20131D] p-7">
         <div className="text-center space-y-2">
           <BrandLogo variant="full" size="md" to="/" />
           <h1 className="font-display text-2xl font-bold tracking-tight">Welcome back</h1>
